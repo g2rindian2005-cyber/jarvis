@@ -345,12 +345,15 @@
           youtube:   { name: "YouTube",    url: "https://www.youtube.com" },
           google:    { name: "Google",     url: "https://www.google.com" },
           github:    { name: "GitHub",     url: "https://github.com/g2rindian2005-cyber" },
-          healthcare:{ name: "HealthCare", url: "https://health-care-ngan.netlify.app/" }
+          healthcare:{ name: "HealthCare", url: "https://health-care-ngan.netlify.app/" },
+          whatsapp:  { name: "WhatsApp",   url: "https://web.whatsapp.com" },
+          instagram: { name: "Instagram",  url: "https://www.instagram.com" },
+          facebook:  { name: "Facebook",   url: "https://www.facebook.com" }
         };
         var CHIPS = [
-          "समय क्या है?", "आज की तारीख बताओ", "जोक सुनाओ", "YouTube खोलो",
-          "HealthCare खोलो", "GitHub खोलो", "Google पर Iron Man सर्च करो",
-          "तुम कौन हो?", "मेरा नाम क्या है?", "मदद करो"
+          "समय क्या है?", "आज की तारीख बताओ", "जोक सुनाओ", "युटुब ओपन कर दो",
+          "WhatsApp खोलो", "HealthCare खोलो", "GitHub खोलो",
+          "Google पर Iron Man सर्च करो", "तुम कौन हो?", "मेरा नाम क्या है?", "मदद करो"
         ];
         var JOKES_EN = [
           "Why did the computer go to the doctor? Because it had a virus, sir.",
@@ -559,7 +562,46 @@
         /* ---------- command brain ---------- */
         function isHindi(t) {
           return /[ऀ-ॿ]/.test(t) ||
-            /\b(kya|hai|karo|kholo|sunao|mera|meri|tum|aaj|kaise|shukriya|namaste|baje|batao|kaun|nahi|chahiye|alvida|dhanyavaad|samay|tarikh|khol|chalao|band|chup|baat|suno)\b/.test(t);
+            /\b(kya|hai|karo|kholo|sunao|mera|meri|tum|aap|aaj|kaise|kaisi|shukriya|namaste|baje|batao|kaun|nahi|chahiye|alvida|dhanyavaad|dhanyawad|samay|waqt|vakt|tarikh|khol|chalao|chala|laga|lagao|band|chup|baat|suno|madad|dhundho|dhoondo|khojo|hasao|hansao|chutkula)\b/.test(t);
+        }
+        /* बोली हुई हिंदी के अलग-अलग रूप एक रूप में बदलना —
+           जैसे "युटुब ओपन कर दो" -> " youtube open कर दो " */
+        function normalizeCommand(raw) {
+          var s = " " + String(raw || "").toLowerCase()
+            .replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); })
+            .replace(/[?!.,;:'"।|()\[\]{}]/g, " ")
+            .replace(/\s+/g, " ") + " ";
+          var phrases = [
+            /* app/site नामों के सारे रूप */
+            [/यूट्यूब|युट्यूब|यूटूब|युटुब|यूटुब|यू\s*ट्यूब|you\s*tube/g, " youtube "],
+            [/व्हाट्सएप|व्हाट्सऐप|वाट्सएप|व्हाट्स\s*ऐप|व्हाट्स\s*एप|whats\s*app/g, " whatsapp "],
+            [/इंस्टाग्राम|इन्स्टाग्राम|इंस्टा\s*ग्राम|insta\s*gram/g, " instagram "],
+            [/फेसबुक|फेस\s*बुक|face\s*book/g, " facebook "],
+            [/हेल्थकेयर|हेल्थकैर|हेल्थ\s*केयर|हॉस्पिटल|हॉस्पीटल|health\s*care|hospital/g, " healthcare "],
+            [/गिटहब|गीटहब|गिट\s*हब|git\s*hub/g, " github "],
+            [/गूगल|गुगल|गूगुल/g, " google "],
+            /* खोलने वाले शब्द — सारे रूप "open" */
+            [/खोल\s*दो|खोल\s*दीजिए|चला\s*दो|लगा\s*दो|चालू\s*करो|चालू\s*कर\s*दो|शुरू\s*करो|khol\s*do|chala\s*do|laga\s*do/g, " open "]
+          ];
+          for (var i = 0; i < phrases.length; i++) s = s.replace(phrases[i][0], phrases[i][1]);
+          var tokenMap = {
+            "ओपन": "open", "खोलो": "open", "खोलिए": "open", "खोल": "open",
+            "चलाओ": "open", "चालू": "open", "लगाओ": "open",
+            "kholo": "open", "khol": "open", "chalao": "open", "lagao": "open",
+            "इंस्टा": "instagram", "insta": "instagram"
+          };
+          var fillers = {
+            "जार्विस": 1, "जर्विस": 1, "जारविस": 1, "र्विस": 1, "jarvis": 1,
+            "प्लीज": 1, "please": 1, "कृपया": 1, "ज़रा": 1, "जरा": 1,
+            "तो": 1, "ना": 1, "अरे": 1
+          };
+          var tokens = s.split(/\s+/), out = [];
+          for (var j = 0; j < tokens.length; j++) {
+            var tok = tokens[j];
+            if (!tok || fillers[tok]) continue;
+            out.push(tokenMap[tok] || tok);
+          }
+          return " " + out.join(" ") + " ";
         }
         function has(t) {
           for (var i = 1; i < arguments.length; i++) {
@@ -591,37 +633,40 @@
         }
         function helpReply(hi) {
           return hi
-            ? "जी सर, मैं आपके लिए ये कर सकती हूँ: समय और तारीख बताना, YouTube, Google, GitHub या HealthCare खोलना, Google पर कुछ सर्च करना, जोक सुनाना, और छोटा हिसाब करना। बस आराम से बोलिए, जैसे 'YouTube खोलो' या 'जोक सुनाओ'। मैं सुन रही हूँ।"
-            : "I can tell the time and date, open YouTube, Google, GitHub or HealthCare, search Google for you, tell a joke, and do simple maths, sir. Just say it, for example 'open YouTube' or 'tell me a joke'.";
+            ? "जी सर, मैं आपके लिए ये कर सकती हूँ: समय और तारीख बताना, YouTube, WhatsApp, Instagram, Facebook, Google, GitHub या HealthCare खोलना, Google पर कुछ सर्च करना, जोक सुनाना, और छोटा हिसाब करना। बस आराम से बोलिए, जैसे 'युटुब ओपन कर दो' या 'जोक सुनाओ'। मैं सुन रही हूँ।"
+            : "I can tell the time and date, open YouTube, WhatsApp, Instagram, Facebook, Google, GitHub or HealthCare, search Google for you, tell a joke, and do simple maths, sir. Just say it, for example 'open YouTube' or 'tell me a joke'.";
         }
 
         function computeReply(raw) {
-          var t = " " + raw.toLowerCase()
-            .replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); })
-            .replace(/[?!.,;:'"।]/g, " ").replace(/\s+/g, " ").trim() + " ";
-          t = t.replace(/\bjarvis\b/g, " ").replace(/जार्विस/g, " ").replace(/\s+/g, " ");
+          var t = normalizeCommand(raw);
           /* हिंदी भाषा चुनी है तो जवाब भी हिंदी में, चाहे command English शब्दों में हो */
           var hi = isHindi(t) || langSelect.value === "hi-IN";
           var now = new Date();
 
           /* stop / quiet — बातचीत बंद */
-          if (has(t, " stop ", " quiet ", " chup", " band karo", " baat band", " ruko", " silence",
-                  "चुप", "बंद करो", "बात बंद", "रुको", "सो जाओ")) {
+          if (has(t, " stop ", " quiet ", " chup", " band karo", " band kar do", " baat band",
+                  " ruko", " ruk jao", " silence",
+                  "चुप", "बंद करो", "बंद कर दो", "बात बंद", "रुको", "रुक जाओ", "सो जाओ")) {
             return { text: "ठीक है सर, बातचीत बंद कर दी। जब मन करे, माइक दबाकर मुझे बुला लीजिएगा।",
                      hi: true, silent: true, stop: true };
           }
 
-          /* Google search */
+          /* Google search — "गूगल पर आयरन मैन सर्च करो", "आयरन मैन ढूंढो" */
+          var searchVerb = "(?:सर्च करो|सर्च कर दो|सर्च|search karo|search kar do|search|खोजो|खोज दो|ढूंढो|ढूँढो|dhoondo|dhundho|khojo)";
           var searchMatch =
-            t.match(/google (?:पर |पे |में )(.+?) (?:सर्च करो|search karo|खोजो|ढूँढो)\s*$/) ||
-            t.match(/(?:गूगल|google) (?:पर |पे |में |par |pe )?(?:सर्च करो|सर्च|search karo|search|खोजो|ढूँढो|dhoondo|khojo)\s+(.+)/) ||
-            t.match(/(.+?)\s+(?:google पर |google पे |गूगल पर |google par |google pe )?(?:सर्च करो|search karo)\s*$/) ||
-            t.match(/search (?:for |karo )?(.+?)(?: on google| google par| google pe)?\s*$/);
-          if (has(t, "search", "सर्च", "खोजो", "ढूँढो", "dhoondo", "khojo") && searchMatch && searchMatch[1].trim()) {
+            t.match(new RegExp("google (?:पर |पे |में |par |pe )(.+?) " + searchVerb + "\\s*$")) ||
+            t.match(new RegExp("google (?:पर |पे |में |par |pe )?" + searchVerb + "\\s+(.+)")) ||
+            t.match(new RegExp("^\\s*" + searchVerb + "\\s+(.+)")) ||
+            t.match(new RegExp("(.+?)\\s+(?:google पर |google पे |google par |google pe )?" + searchVerb + "\\s*$")) ||
+            t.match(/search (?:for |karo |kar do )?(.+?)(?: on google| google par| google pe)?\s*$/);
+          if (has(t, "search", "सर्च", "खोजो", "खोज दो", "ढूंढो", "ढूँढो", "dhoondo", "dhundho", "khojo") && searchMatch && searchMatch[1].trim()) {
             var query = searchMatch[1].trim()
-              .replace(/\b(karo|please)\b/g, "").replace(/करो/g, "")
-              .replace(/^(google|गूगल)\s+(पर|पे|में|par|pe)\s+/, "").trim();
-            if (query) {
+              .replace(/\b(karo|kar do|please)\b/g, "")
+              .replace(/\s*(करो|कर दो)\s*$/g, "")
+              .replace(/^google\s+(पर|पे|में|par|pe)\s+/, "")
+              .replace(/^(सर्च करो|सर्च कर दो|सर्च|search karo|search kar do|search|खोजो|ढूंढो|ढूँढो)\s+/, "")
+              .replace(/\s+/g, " ").trim();
+            if (query && !/^(सर्च|search|करो|कर दो|google)$/.test(query)) {
               return {
                 text: hi ? "जी सर, आपके लिए Google पर '" + query + "' सर्च कर रही हूँ।"
                          : "Done, sir. Searching Google for '" + query + "'.",
@@ -631,14 +676,17 @@
             }
           }
 
-          /* open sites */
+          /* open sites — नाम sentence में कहीं भी आए तो खोल दो,
+             perfect verb match ज़रूरी नहीं ("युटुब ओपन कर दो", "व्हाट्सएप लगा दो") */
           var siteKey = null;
-          if (has(t, "youtube", "you tube", "यूट्यूब")) siteKey = "youtube";
-          else if (has(t, "healthcare", "health care", "hospital", "हेल्थकेयर", "हॉस्पिटल")) siteKey = "healthcare";
-          else if (has(t, "github", "git hub", "गिटहब")) siteKey = "github";
-          else if (has(t, "google", "गूगल")) siteKey = "google";
-          if (siteKey && (has(t, "kholo", "khol", "open", "launch", "chalao", "start",
-                              "खोलो", "खोल दो", "चालू", "चला दो") || t.trim().split(" ").length <= 2)) {
+          if (has(t, "youtube")) siteKey = "youtube";
+          else if (has(t, "whatsapp")) siteKey = "whatsapp";
+          else if (has(t, "instagram")) siteKey = "instagram";
+          else if (has(t, "facebook")) siteKey = "facebook";
+          else if (has(t, "healthcare")) siteKey = "healthcare";
+          else if (has(t, "github")) siteKey = "github";
+          else if (has(t, "google")) siteKey = "google";
+          if (siteKey) {
             var site = SITES[siteKey];
             return {
               text: hi ? "जी सर, आपके लिए " + site.name + " खोल रही हूँ।"
@@ -649,7 +697,8 @@
 
           /* identity */
           if (has(t, "tum kaun", "who are you", "tumhara naam", "your name", "aap kaun",
-                  "तुम कौन", "आप कौन", "तुम्हारा नाम", "आपका नाम")) {
+                  "kaun ho tum", "kaun ho aap",
+                  "तुम कौन", "आप कौन", "कौन हो तुम", "कौन हो आप", "तुम्हारा नाम", "आपका नाम")) {
             return { text: hi
               ? "मैं आपकी जार्विस हूँ, सर — आपकी अपनी आवाज़ वाली साथी। मैं आपकी बात ध्यान से सुनती हूँ और प्यार से जवाब देती हूँ।"
               : "I am your JARVIS, sir — your voice companion. I listen carefully and answer with care.", hi: hi };
@@ -660,13 +709,15 @@
           }
 
           /* help */
-          if (has(t, "help", "kya kar sakte", "kya kar sakti", "what can you do", "commands",
-                  "madad", "मदद", "क्या कर सकती", "क्या कर सकते", "हेल्प")) {
+          if (has(t, "help", "kya kar sakte", "kya kar sakti", "kya kya kar", "what can you do", "commands",
+                  "madad", "मदद", "क्या कर सकती", "क्या-क्या कर", "क्या क्या कर",
+                  "क्या कर सकते", "तुम क्या कर", "हेल्प")) {
             return { text: helpReply(hi), hi: hi };
           }
 
           /* joke */
-          if (has(t, "joke", "chutkula", "hasao", "चुटकुला", "जोक", "हँसाओ")) {
+          if (has(t, "joke", "chutkula", "chutkule", "hasao", "hansao", "funny",
+                  "चुटकुला", "चुटकुले", "जोक", "हँसाओ", "हंसाओ", "हंसी वाली")) {
             var list = hi ? JOKES_HI : JOKES_EN;
             var joke = list[jokeIndex % list.length];
             jokeIndex++;
@@ -674,20 +725,22 @@
           }
 
           /* time + date */
-          var wantsTime = has(t, "time", "samay", "baje", "समय", "बजे", "टाइम", "कितने बजे");
+          var wantsTime = has(t, "time", "samay", "waqt", "vakt", "baje",
+                              "समय", "वक़्त", "वक्त", "बजे", "टाइम", "कितने बजे", "कितना बजा");
           var wantsDate = has(t, "date", "tarikh", "aaj ka din", "what day", "which day", "din kya",
-                              "तारीख", "आज का दिन", "कौन सा दिन", "डेट");
+                              "kaun sa din", "तारीख", "आज का दिन", "आज कौन", "कौन सा दिन",
+                              "क्या दिन", " दिन ", "डेट");
           if (wantsTime && wantsDate) return { text: timeReply(hi) + " " + dateReply(hi), hi: hi };
           if (wantsTime) return { text: timeReply(hi), hi: hi };
           if (wantsDate) return { text: dateReply(hi), hi: hi };
 
           /* simple maths */
-          var math = t.match(/(-?\d+(?:\.\d+)?)\s*(plus|minus|times|multiplied by|divided by|jod|ghata|guna|bhag|जमा|घटा|गुणा|भाग|\+|-|\*|\/|x)\s*(-?\d+(?:\.\d+)?)/);
+          var math = t.match(/(-?\d+(?:\.\d+)?)\s*(plus|minus|times|multiplied by|divided by|jod|ghata|guna|bhag|प्लस|माइनस|जमा|जोड़|घटा|गुणा|गुणे|भाग|\+|-|\*|\/|x)\s*(-?\d+(?:\.\d+)?)/);
           if (math) {
             var a = parseFloat(math[1]), b = parseFloat(math[3]), op = math[2], result = null, wordHi = op, symbol = op;
-            if (op === "plus" || op === "jod" || op === "जमा" || op === "+") { result = a + b; wordHi = "जमा"; symbol = "+"; }
-            else if (op === "minus" || op === "ghata" || op === "घटा" || op === "-") { result = a - b; wordHi = "घटा"; symbol = "−"; }
-            else if (op === "times" || op === "multiplied by" || op === "guna" || op === "गुणा" || op === "*" || op === "x") { result = a * b; wordHi = "गुणा"; symbol = "×"; }
+            if (op === "plus" || op === "jod" || op === "प्लस" || op === "जमा" || op === "जोड़" || op === "+") { result = a + b; wordHi = "जमा"; symbol = "+"; }
+            else if (op === "minus" || op === "ghata" || op === "माइनस" || op === "घटा" || op === "-") { result = a - b; wordHi = "घटा"; symbol = "−"; }
+            else if (op === "times" || op === "multiplied by" || op === "guna" || op === "गुणा" || op === "गुणे" || op === "*" || op === "x") { result = a * b; wordHi = "गुणा"; symbol = "×"; }
             else if (op === "divided by" || op === "bhag" || op === "भाग" || op === "/") { result = b === 0 ? null : a / b; wordHi = "भाग"; symbol = "÷"; }
             if (result !== null && isFinite(result)) {
               var pretty = Math.round(result * 10000) / 10000;
@@ -700,15 +753,16 @@
           }
 
           /* greetings — warm & caring */
-          if (has(t, "good morning", "suprabhat", "सुप्रभात")) return { text: hi ? "सुप्रभात, गोकुल सर। आपकी सुबह अच्छी हो। बताइए, आज मैं आपके लिए क्या करूँ?" : "Good morning, Gokul sir. How may I assist you today?", hi: hi };
-          if (has(t, "good afternoon")) return { text: hi ? "नमस्ते गोकुल सर, दोपहर कैसी जा रही है? कुछ खाया आपने?" : "Good afternoon, Gokul sir.", hi: hi };
-          if (has(t, "good evening", "shubh sandhya", "शुभ संध्या")) return { text: hi ? "शुभ संध्या, गोकुल सर। दिन कैसा रहा आपका?" : "Good evening, Gokul sir.", hi: hi };
-          if (has(t, "good night", "shubh ratri", "शुभ रात्रि")) return { text: hi ? "शुभ रात्रि, गोकुल सर। आराम से सोइए, मैं यहीं हूँ।" : "Good night, Gokul sir. Rest well.", hi: hi };
-          if (has(t, "kaise ho", "how are you", "kaisa hai", "कैसे हो", "कैसी हो")) {
+          if (has(t, "good morning", "suprabhat", "सुप्रभात", "शुभ प्रभात", "गुड मॉर्निंग")) return { text: hi ? "सुप्रभात, गोकुल सर। आपकी सुबह अच्छी हो। बताइए, आज मैं आपके लिए क्या करूँ?" : "Good morning, Gokul sir. How may I assist you today?", hi: hi };
+          if (has(t, "good afternoon", "गुड आफ्टरनून")) return { text: hi ? "नमस्ते गोकुल सर, दोपहर कैसी जा रही है? कुछ खाया आपने?" : "Good afternoon, Gokul sir.", hi: hi };
+          if (has(t, "good evening", "shubh sandhya", "शुभ संध्या", "गुड इवनिंग")) return { text: hi ? "शुभ संध्या, गोकुल सर। दिन कैसा रहा आपका?" : "Good evening, Gokul sir.", hi: hi };
+          if (has(t, "good night", "shubh ratri", "शुभ रात्रि", "गुड नाइट")) return { text: hi ? "शुभ रात्रि, गोकुल सर। आराम से सोइए, मैं यहीं हूँ।" : "Good night, Gokul sir. Rest well.", hi: hi };
+          if (has(t, "kaise ho", "kaisi ho", "how are you", "kaisa hai", "कैसे हो", "कैसी हो", "हाल कैसा", "कैसा हाल")) {
             return { text: hi ? "मैं बिल्कुल ठीक हूँ, सर। आप सुनाइए, आप कैसे हैं? कुछ चाहिए तो बस कह दीजिए।"
                                : "I am doing well, sir. How are you?", hi: hi };
           }
-          if (/\b(hello|hi|hey|namaste|namaskar)\b/.test(t) || has(t, "नमस्ते", "नमस्कार", "हैलो")) {
+          if (/\b(hello|hi|hey|namaste|namaskar|salaam)\b/.test(t) ||
+              has(t, "नमस्ते", "नमस्कार", "सलाम", " हैलो ", " हेलो ", " हाय ", " हाइ ")) {
             var h = now.getHours();
             var greet = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
             return { text: hi
@@ -717,16 +771,16 @@
           }
 
           /* thanks / bye / sweet words */
-          if (has(t, "thank", "shukriya", "dhanyavaad", "धन्यवाद", "शुक्रिया")) {
+          if (has(t, "thank", "shukriya", "dhanyavaad", "dhanyawad", "धन्यवाद", "शुक्रिया", "थैंक यू", "थैंक्यू")) {
             return { text: hi ? "कोई बात नहीं, सर। आपके लिए हमेशा हाज़िर हूँ।"
                                : "Anytime, sir. Always here for you.", hi: hi };
           }
-          if (has(t, "bye", "alvida", "goodbye", "अलविदा", "बाय")) {
+          if (has(t, "bye", "alvida", "goodbye", "अलविदा", "बाय", "फिर मिलेंगे")) {
             return { text: hi ? "अलविदा, गोकुल सर। अपना ख्याल रखिएगा, फिर बात करेंगे।"
                                : "Goodbye, Gokul sir. Take care.", hi: hi };
           }
           if (has(t, "i love you", "tum ache ho", "tum achhi ho", "you are great", "bahut badhiya",
-                  "तुम अच्छी हो", "बहुत बढ़िया", "प्यारी हो")) {
+                  "आई लव यू", "तुम अच्छी हो", "बहुत अच्छी हो", "बहुत बढ़िया", "प्यारी हो")) {
             return { text: hi ? "शुक्रिया सर, आप भी बहुत अच्छे हैं। आपसे बात करना मुझे बहुत अच्छा लगता है।"
                                : "Thank you, sir. Talking with you makes me happy too.", hi: hi };
           }
