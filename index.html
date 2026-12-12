@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -144,7 +144,7 @@
         display: inline-flex; align-items: center; justify-content: center; gap: 12px;
         max-width: 100%; white-space: normal; text-align: center;
         min-height: 62px; padding: 14px 34px; border-radius: 999px; cursor: pointer;
-        font-family: "Orbitron", sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.1em;
+        font-family: "Rajdhani", "Orbitron", system-ui, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.04em;
         color: #04182e; border: 1px solid rgba(165, 243, 252, 0.9);
         background: linear-gradient(180deg, #7dd3fc, #0284c7);
         box-shadow: 0 0 26px rgba(56, 189, 248, 0.65), 0 10px 26px rgba(0, 0, 0, 0.45);
@@ -172,11 +172,13 @@
         border-radius: 14px; padding: 12px 16px; line-height: 1.45;
       }
       .notice.show { display: block; }
+      .voice-line { color: var(--muted); font-size: 14.5px; font-weight: 600; margin: 10px 0 0; line-height: 1.45; }
+      .voice-line strong { color: var(--cyan-bright); }
 
       /* ---------- right column ---------- */
       .col-title {
-        font-family: "Orbitron", sans-serif; font-size: 14px; font-weight: 700;
-        letter-spacing: 0.28em; color: var(--cyan); margin: 0 0 12px;
+        font-family: "Rajdhani", system-ui, sans-serif; font-size: 19px; font-weight: 700;
+        letter-spacing: 0.02em; color: var(--cyan); margin: 0 0 12px;
       }
       .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
       .chip {
@@ -194,7 +196,7 @@
         scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.5) transparent;
       }
       .msg { max-width: 88%; padding: 11px 16px; border-radius: 18px; font-size: 18px; font-weight: 600; line-height: 1.42; overflow-wrap: anywhere; white-space: pre-wrap; }
-      .msg .who { display: block; font-family: "Orbitron", sans-serif; font-size: 10px; letter-spacing: 0.3em; margin-bottom: 4px; opacity: 0.85; }
+      .msg .who { display: block; font-family: "Rajdhani", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 4px; opacity: 0.85; }
       .msg.user { align-self: flex-end; background: var(--user-bg); border: 1px solid rgba(96, 165, 250, 0.55); border-bottom-right-radius: 6px; }
       .msg.user .who { color: #bfdbfe; text-align: right; }
       .msg.jarvis { align-self: flex-start; background: var(--jarvis-bg); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
@@ -251,7 +253,7 @@
         </div>
         <div class="top-right">
           <span class="clock" id="clock">--:--:--</span>
-          <span class="status-pill"><span class="status-dot"></span><span id="statusText">Ready</span></span>
+          <span class="status-pill"><span class="status-dot"></span><span id="statusText">तैयार</span></span>
         </div>
       </header>
 
@@ -279,7 +281,7 @@
           </div>
 
           <div class="wave" id="wave" aria-hidden="true"></div>
-          <p class="state-line" id="stateLine">At your service, sir.</p>
+          <p class="state-line" id="stateLine">आपकी सेवा में हाज़िर हूँ, सर।</p>
           <p class="heard-line" id="heardLine"></p>
 
           <button class="mic-btn" id="micBtn" type="button">
@@ -288,41 +290,49 @@
               <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"></path>
               <path d="M12 18v3.5"></path>
             </svg>
-            <span id="micLabel">TAP AND SPEAK</span>
+            <span id="micLabel">बोलने के लिए दबाइए · TAP TO TALK</span>
           </button>
-          <p class="mic-hint">Mic dabaiye, permission popup aaye to Allow kijiye, phir boliye: “Jarvis, time kya hai?” English ya Hinglish — dono chalega.</p>
+          <p class="mic-hint">एक बार माइक दबाइए और आराम से हिंदी में बोलिए — “जार्विस, समय क्या है?” मैं पहले आपकी पूरी बात सुनूँगी, फिर जवाब दूँगी और खुद फिर सुनने लगूँगी। बार-बार दबाना नहीं पड़ेगा। बंद करने के लिए माइक फिर दबाइए या कहिए “बंद करो”।</p>
 
           <div class="lang-row">
-            <label for="langSelect">Listening language</label>
+            <label for="langSelect">सुनने की भाषा</label>
             <select id="langSelect">
-              <option value="en-IN" selected>English + Hinglish</option>
-              <option value="hi-IN">Hindi</option>
+              <option value="hi-IN" selected>हिंदी (Hindi)</option>
+              <option value="en-IN">English + Hinglish</option>
               <option value="en-US">English (US)</option>
             </select>
           </div>
+          <div class="lang-row">
+            <label for="voiceSelect">आवाज़</label>
+            <select id="voiceSelect">
+              <option value="female" selected>लड़की की मीठी आवाज़</option>
+              <option value="male">लड़के की आवाज़</option>
+            </select>
+          </div>
+          <p class="voice-line" id="voiceLine"></p>
 
           <div class="notice" id="micNotice" role="alert"></div>
         </section>
 
         <!-- Commands + transcript -->
         <section class="panel" aria-label="Conversation">
-          <h2 class="col-title">TRY A COMMAND</h2>
+          <h2 class="col-title">ये बोलकर देखिए</h2>
           <div class="chips" id="chips"></div>
 
-          <h2 class="col-title">CONVERSATION</h2>
+          <h2 class="col-title">बातचीत</h2>
           <div class="transcript" id="transcript" aria-live="polite"></div>
 
           <form class="input-row" id="textForm">
             <input id="textInput" type="text" autocomplete="off"
-                   placeholder="Type a command… e.g. youtube kholo" aria-label="Type a command" />
-            <button class="send-btn" type="submit">SEND</button>
+                   placeholder="यहाँ लिखिए… जैसे YouTube खोलो" aria-label="Command लिखिए" />
+            <button class="send-btn" type="submit">भेजिए</button>
           </form>
         </section>
       </div>
 
       <footer>
-        Demo — commands run in this page; speech recognition is provided by your browser and may use its online service. Typed commands stay in the page.<br />
-        Mic ke liye Chrome ya Edge chahiye aur mic permission allow karni hogi. Type karke bhi chala sakte hain.
+        Demo — commands इसी page में चलते हैं; आवाज़ पहचानना browser की service है और online हो सकती है।<br />
+        माइक के लिए Chrome या Edge चाहिए और mic permission Allow करनी होगी। लिखकर भी चला सकते हैं।
       </footer>
     </div>
 
@@ -330,7 +340,7 @@
       (function () {
         "use strict";
 
-        var GREETING = "Hello Gokul sir, Jarvis at your service. Tap the mic and speak.";
+        var GREETING = "नमस्ते गोकुल सर, मैं आपकी जार्विस हूँ। माइक एक बार दबाकर आराम से हिंदी में बोलिए — मैं पहले आपकी पूरी बात ध्यान से सुनूँगी, फिर धीरे-धीरे प्यार से जवाब दूँगी।";
         var SITES = {
           youtube:   { name: "YouTube",    url: "https://www.youtube.com" },
           google:    { name: "Google",     url: "https://www.google.com" },
@@ -338,9 +348,9 @@
           healthcare:{ name: "HealthCare", url: "https://health-care-ngan.netlify.app/" }
         };
         var CHIPS = [
-          "Time kya hai?", "Aaj ki date batao", "Joke sunao", "YouTube kholo",
-          "HealthCare kholo", "GitHub kholo", "Google par search karo Iron Man",
-          "Tum kaun ho?", "Mera naam kya hai?", "Help"
+          "समय क्या है?", "आज की तारीख बताओ", "जोक सुनाओ", "YouTube खोलो",
+          "HealthCare खोलो", "GitHub खोलो", "Google पर Iron Man सर्च करो",
+          "तुम कौन हो?", "मेरा नाम क्या है?", "मदद करो"
         ];
         var JOKES_EN = [
           "Why did the computer go to the doctor? Because it had a virus, sir.",
@@ -348,9 +358,9 @@
           "Why do programmers prefer dark mode? Because light attracts bugs, sir."
         ];
         var JOKES_HI = [
-          "Sir, ek programmer doctor ke paas gaya. Doctor bola, aaram karo. Programmer bola, pehle bug fix kar lu, phir aaram pakka.",
-          "Teacher: Homework kahan hai? Student: Sir, cloud par upload kar diya, ab baarish ka intezaar hai.",
-          "Sir, Wi-Fi ka naam 'batao password' rakha tha. Log poochte hain password kya hai, main kehta hu, wahi to naam hai."
+          "सर, एक प्रोग्रामर डॉक्टर के पास गया। डॉक्टर बोला, आराम करो। प्रोग्रामर बोला, पहले बग ठीक कर लूँ, फिर आराम पक्का।",
+          "टीचर: होमवर्क कहाँ है? छात्र: सर, क्लाउड पर अपलोड कर दिया है, अब बारिश का इंतज़ार है।",
+          "सर, वाई-फ़ाई का नाम रखा था — पासवर्ड बताओ। लोग पूछते हैं, पासवर्ड क्या है? मैं कहता हूँ, वही तो नाम है।"
         ];
 
         var body = document.body;
@@ -362,10 +372,19 @@
         var micLabel = document.getElementById("micLabel");
         var micNotice = document.getElementById("micNotice");
         var langSelect = document.getElementById("langSelect");
+        var voiceLine = document.getElementById("voiceLine");
+        var voiceSelect = document.getElementById("voiceSelect");
         var textForm = document.getElementById("textForm");
         var textInput = document.getElementById("textInput");
 
-        var greeted = false;
+        var micSupported = true;
+        var sessionActive = false;   /* एक tap = पूरी बातचीत, जवाब के बाद खुद सुनना */
+        var processing = false;      /* command मिला, जवाब बन/बोल रहा है */
+        var permissionGranted = false;
+        var restartTimer = null;
+        var silenceTimer = null;     /* user के चुप होने का इंतज़ार, बीच में नहीं टोकना */
+        var consecutiveErrors = 0;
+        var commandGen = 0;          /* session बंद होने पर pending जवाब रद्द */
         var listening = false;
         var micStarting = false;
         var micAttempt = 0;
@@ -397,10 +416,20 @@
           statusText.textContent = label;
           if (line) stateLine.textContent = line;
         }
+        function updateMicLabel() {
+          if (!micSupported) micLabel.textContent = "माइक इस browser में नहीं चलेगा";
+          else if (!sessionActive) micLabel.textContent = "बोलने के लिए दबाइए · TAP TO TALK";
+          else if (listening) micLabel.textContent = "सुन रही हूँ · बंद करने के लिए दबाइए";
+          else if (micStarting) micLabel.textContent = "माइक शुरू हो रहा है… · बंद करने के लिए दबाइए";
+          else if (speakingCount > 0 || processing) micLabel.textContent = "बोल रही हूँ · बंद करने के लिए दबाइए";
+          else micLabel.textContent = "बातचीत चालू है · बंद करने के लिए दबाइए";
+        }
         function refreshState() {
-          if (listening) setState("listening", "Listening", "Listening, sir… boliye.");
-          else if (speakingCount > 0) setState("speaking", "Speaking", "Speaking…");
-          else setState("idle", "Ready", "At your service, sir.");
+          updateMicLabel();
+          if (listening) setState("listening", "सुन रही हूँ", "सुन रही हूँ, सर… आराम से बोलिए।");
+          else if (speakingCount > 0 || processing) setState("speaking", "बोल रही हूँ", "बोल रही हूँ, सर…");
+          else if (sessionActive) setState("listening", "बातचीत चालू", "बातचीत चालू है, सर…");
+          else setState("idle", "तैयार", "आपकी सेवा में हाज़िर हूँ, सर।");
         }
 
         function addMsg(who, text, action) {
@@ -408,7 +437,7 @@
           div.className = "msg " + who;
           var label = document.createElement("span");
           label.className = "who";
-          label.textContent = who === "user" ? "YOU" : "JARVIS";
+          label.textContent = who === "user" ? "आप" : "जार्विस";
           div.appendChild(label);
           div.appendChild(document.createTextNode(text));
           if (action && action.url) {
@@ -418,7 +447,7 @@
             a.href = action.url;
             a.target = "_blank";
             a.rel = "noopener noreferrer";
-            a.textContent = "Open " + action.name + " ↗";
+            a.textContent = action.name + " खोलिए ↗";
             div.appendChild(a);
           }
           transcript.appendChild(div);
@@ -428,35 +457,80 @@
 
         /* ---------- speech output ---------- */
         var voices = [];
+        var FEMALE_NAMES = ["kalpana", "swara", "heera", "veena", "lekha", "priya", "aditi",
+          "google हिन्दी", "google hindi", "female", "woman", "zira", "aria", "jenny",
+          "samantha", "karen", "moira", "fiona", "tessa", "serena", "catherine"];
+        var MALE_NAMES = ["hemant", "prabhat", "ravi", "david", "daniel", "alex", "male",
+          "man", "guy", "christopher", "eric", "george", "ryan"];
+        function voiceGender(voice) {
+          var name = (voice.name || "").toLowerCase();
+          var i;
+          for (i = 0; i < FEMALE_NAMES.length; i++) if (name.indexOf(FEMALE_NAMES[i]) !== -1) return "female";
+          for (i = 0; i < MALE_NAMES.length; i++) if (name.indexOf(MALE_NAMES[i]) !== -1) return "male";
+          return "";
+        }
         function loadVoices() {
           if ("speechSynthesis" in window) voices = window.speechSynthesis.getVoices() || [];
+          updateVoiceLine();
+        }
+        function pickVoice(lang) {
+          if (!voices.length && "speechSynthesis" in window) voices = window.speechSynthesis.getVoices() || [];
+          var wantGender = voiceSelect.value; /* default: female */
+          var best = null, bestScore = -1;
+          for (var v = 0; v < voices.length; v++) {
+            var voice = voices[v];
+            var vlang = (voice.lang || "").replace("_", "-").toLowerCase();
+            var score = 0;
+            if (lang === "hi") {
+              if (vlang === "hi-in") score += 100;
+              else if (vlang.indexOf("hi") === 0) score += 90;
+              else if (vlang === "en-in") score += 30;
+              else if (vlang.indexOf("en") === 0) score += 10;
+              else continue;
+            } else {
+              if (vlang === "en-gb" || vlang === "en-in") score += 100;
+              else if (vlang.indexOf("en") === 0) score += 80;
+              else continue;
+            }
+            var gender = voiceGender(voice);
+            if (gender === wantGender) score += 25;
+            else if (gender) score -= 25;
+            if (/google|microsoft/i.test(voice.name || "")) score += 5;
+            if (score > bestScore) { bestScore = score; best = voice; }
+          }
+          return best;
+        }
+        function updateVoiceLine() {
+          var voice = pickVoice(langSelect.value === "hi-IN" ? "hi" : "en");
+          var wantFemale = voiceSelect.value === "female";
+          if (voice) {
+            var isHindi = (voice.lang || "").toLowerCase().indexOf("hi") === 0;
+            voiceLine.innerHTML = "";
+            var strong = document.createElement("strong");
+            strong.textContent = (wantFemale ? "मीठी आवाज़ तैयार है: " : "आवाज़ तैयार है: ") + voice.name;
+            voiceLine.appendChild(strong);
+            if (langSelect.value === "hi-IN" && !isHindi) {
+              voiceLine.appendChild(document.createTextNode(" — इस browser में हिंदी आवाज़ नहीं मिली, इसलिए हिंदी शब्द इसी आवाज़ में सुनेंगे। Chrome में Google हिन्दी आवाज़ आमतौर पर मिल जाती है।"));
+            }
+          } else {
+            voiceLine.textContent = "आवाज़ browser की default रहेगी, सर।";
+          }
         }
         loadVoices();
         if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
 
-        function pickVoice(lang) {
-          if (!voices.length) loadVoices();
-          var prefs = lang === "hi"
-            ? ["en-IN", "hi-IN", "en-GB", "en"]
-            : ["en-GB", "en-IN", "en-US", "en"];
-          for (var p = 0; p < prefs.length; p++) {
-            for (var v = 0; v < voices.length; v++) {
-              if (voices[v].lang && voices[v].lang.replace("_", "-").toLowerCase().indexOf(prefs[p].toLowerCase()) === 0) {
-                return voices[v];
-              }
-            }
-          }
-          return null;
-        }
-
         function speak(text, lang, onDone) {
           if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
           var utter = new SpeechSynthesisUtterance(text);
-          utter.lang = lang === "hi" ? "en-IN" : "en-GB";
+          utter.lang = lang === "hi" ? "hi-IN" : "en-GB";
           var voice = pickVoice(lang);
-          if (voice) utter.voice = voice;
-          utter.rate = 1.02;
-          utter.pitch = 0.92;
+          if (voice) {
+            utter.voice = voice;
+            if (voice.lang) utter.lang = voice.lang.replace("_", "-");
+          }
+          /* धीरे और मीठा बोलना — girlfriend जैसी caring आवाज़ */
+          if (voiceSelect.value === "female") { utter.rate = 0.85; utter.pitch = 1.15; }
+          else { utter.rate = 0.9; utter.pitch = 0.95; }
           var finished = false;
           function done() {
             if (finished) return;
@@ -470,9 +544,10 @@
           utter.onerror = done;
           speakingCount++;
           refreshState();
+          if (window.speechSynthesis.resume) window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
           /* safety: some browsers never fire onend for cancelled speech */
-          setTimeout(function () { if (finished) return; if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) done(); }, 1200 + text.length * 110);
+          setTimeout(function () { if (finished) return; if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) done(); }, 2000 + text.length * 160);
         }
 
         function stopSpeaking() {
@@ -482,9 +557,9 @@
         }
 
         /* ---------- command brain ---------- */
-        function isHinglish(t) {
+        function isHindi(t) {
           return /[ऀ-ॿ]/.test(t) ||
-            /\b(kya|hai|karo|kholo|sunao|mera|meri|tum|aaj|kaise|shukriya|namaste|baje|batao|kaun|nahi|chahiye|alvida|dhanyavaad|samay|tarikh|khol|chalao|band|chup)\b/.test(t);
+            /\b(kya|hai|karo|kholo|sunao|mera|meri|tum|aaj|kaise|shukriya|namaste|baje|batao|kaun|nahi|chahiye|alvida|dhanyavaad|samay|tarikh|khol|chalao|band|chup|baat|suno)\b/.test(t);
         }
         function has(t) {
           for (var i = 1; i < arguments.length; i++) {
@@ -497,49 +572,58 @@
         function timeReply(hi) {
           var now = new Date();
           var h = now.getHours(), m = now.getMinutes();
-          var ampm = h >= 12 ? "PM" : "AM";
           var h12 = h % 12; if (h12 === 0) h12 = 12;
-          var spoken = h12 + ":" + pad(m) + " " + ampm;
-          return hi ? "Sir, abhi time hai " + spoken + "." : "The time is " + spoken + ", sir.";
+          if (!hi) return "The time is " + h12 + ":" + pad(m) + " " + (h >= 12 ? "PM" : "AM") + ", sir.";
+          var period = h < 4 ? "रात" : (h < 12 ? "सुबह" : (h < 17 ? "दोपहर" : (h < 20 ? "शाम" : "रात")));
+          var spoken = m === 0 ? h12 + " बजे" : h12 + " बजकर " + m + " मिनट";
+          return "जी सर, अभी " + period + " के " + spoken + " हुए हैं।";
         }
         function dateReply(hi) {
           var now = new Date();
           var daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-          var daysHi = ["Ravivaar", "Somvaar", "Mangalvaar", "Budhvaar", "Guruvaar", "Shukravaar", "Shanivaar"];
-          var months = ["January", "February", "March", "April", "May", "June", "July",
+          var daysHi = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+          var monthsEn = ["January", "February", "March", "April", "May", "June", "July",
                         "August", "September", "October", "November", "December"];
-          var d = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
-          return hi
-            ? "Sir, aaj " + daysHi[now.getDay()] + " hai, " + d + "."
-            : "Today is " + daysEn[now.getDay()] + ", " + d + ", sir.";
+          var monthsHi = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई",
+                        "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+          if (!hi) return "Today is " + daysEn[now.getDay()] + ", " + now.getDate() + " " + monthsEn[now.getMonth()] + " " + now.getFullYear() + ", sir.";
+          return "जी सर, आज " + daysHi[now.getDay()] + " है, " + now.getDate() + " " + monthsHi[now.getMonth()] + " " + now.getFullYear() + "।";
         }
         function helpReply(hi) {
           return hi
-            ? "Sir, main ye kar sakta hu: time aur date batana, YouTube, Google, GitHub ya HealthCare kholna, Google par kuch search karna, joke sunana, aur simple hisaab. Bas boliye, jaise 'youtube kholo' ya 'joke sunao'."
+            ? "जी सर, मैं आपके लिए ये कर सकती हूँ: समय और तारीख बताना, YouTube, Google, GitHub या HealthCare खोलना, Google पर कुछ सर्च करना, जोक सुनाना, और छोटा हिसाब करना। बस आराम से बोलिए, जैसे 'YouTube खोलो' या 'जोक सुनाओ'। मैं सुन रही हूँ।"
             : "I can tell the time and date, open YouTube, Google, GitHub or HealthCare, search Google for you, tell a joke, and do simple maths, sir. Just say it, for example 'open YouTube' or 'tell me a joke'.";
         }
 
         function computeReply(raw) {
-          var t = " " + raw.toLowerCase().replace(/[?!.,;:'"]/g, " ").replace(/\s+/g, " ").trim() + " ";
-          t = t.replace(/\bjarvis\b/g, " ").replace(/\s+/g, " ");
-          var hi = isHinglish(t);
+          var t = " " + raw.toLowerCase()
+            .replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); })
+            .replace(/[?!.,;:'"।]/g, " ").replace(/\s+/g, " ").trim() + " ";
+          t = t.replace(/\bjarvis\b/g, " ").replace(/जार्विस/g, " ").replace(/\s+/g, " ");
+          /* हिंदी भाषा चुनी है तो जवाब भी हिंदी में, चाहे command English शब्दों में हो */
+          var hi = isHindi(t) || langSelect.value === "hi-IN";
           var now = new Date();
 
-          /* stop / quiet */
-          if (has(t, " stop ", " quiet ", " chup", " band karo", " ruko", " silence", "चुप", "बंद करो", "रुको")) {
-            return { text: hi ? "Theek hai sir, chup ho gaya." : "Very well, sir. Going quiet.", hi: hi, silent: true, stop: true };
+          /* stop / quiet — बातचीत बंद */
+          if (has(t, " stop ", " quiet ", " chup", " band karo", " baat band", " ruko", " silence",
+                  "चुप", "बंद करो", "बात बंद", "रुको", "सो जाओ")) {
+            return { text: "ठीक है सर, बातचीत बंद कर दी। जब मन करे, माइक दबाकर मुझे बुला लीजिएगा।",
+                     hi: true, silent: true, stop: true };
           }
 
           /* Google search */
           var searchMatch =
-            t.match(/google (?:par |pe |me )?(?:search karo|search|dhoondo|khojo)\s+(.+)/) ||
-            t.match(/(.+?)\s+(?:google par |google pe )?search karo\s*$/) ||
+            t.match(/google (?:पर |पे |में )(.+?) (?:सर्च करो|search karo|खोजो|ढूँढो)\s*$/) ||
+            t.match(/(?:गूगल|google) (?:पर |पे |में |par |pe )?(?:सर्च करो|सर्च|search karo|search|खोजो|ढूँढो|dhoondo|khojo)\s+(.+)/) ||
+            t.match(/(.+?)\s+(?:google पर |google पे |गूगल पर |google par |google pe )?(?:सर्च करो|search karo)\s*$/) ||
             t.match(/search (?:for |karo )?(.+?)(?: on google| google par| google pe)?\s*$/);
-          if (has(t, "search", "dhoondo", "khojo") && searchMatch && searchMatch[1].trim()) {
-            var query = searchMatch[1].trim().replace(/\b(karo|please)\b/g, "").trim();
+          if (has(t, "search", "सर्च", "खोजो", "ढूँढो", "dhoondo", "khojo") && searchMatch && searchMatch[1].trim()) {
+            var query = searchMatch[1].trim()
+              .replace(/\b(karo|please)\b/g, "").replace(/करो/g, "")
+              .replace(/^(google|गूगल)\s+(पर|पे|में|par|pe)\s+/, "").trim();
             if (query) {
               return {
-                text: hi ? "Done sir, Google par '" + query + "' search kar raha hu."
+                text: hi ? "जी सर, आपके लिए Google पर '" + query + "' सर्च कर रही हूँ।"
                          : "Done, sir. Searching Google for '" + query + "'.",
                 hi: hi,
                 action: { name: "Google search", url: "https://www.google.com/search?q=" + encodeURIComponent(query) }
@@ -550,95 +634,107 @@
           /* open sites */
           var siteKey = null;
           if (has(t, "youtube", "you tube", "यूट्यूब")) siteKey = "youtube";
-          else if (has(t, "healthcare", "health care", "hospital", "हेल्थकेयर")) siteKey = "healthcare";
+          else if (has(t, "healthcare", "health care", "hospital", "हेल्थकेयर", "हॉस्पिटल")) siteKey = "healthcare";
           else if (has(t, "github", "git hub", "गिटहब")) siteKey = "github";
           else if (has(t, "google", "गूगल")) siteKey = "google";
-          if (siteKey && has(t, "kholo", "khol", "open", "launch", "chalao", "start", "खोलो", "चालू") || (siteKey && t.trim().split(" ").length <= 2)) {
+          if (siteKey && (has(t, "kholo", "khol", "open", "launch", "chalao", "start",
+                              "खोलो", "खोल दो", "चालू", "चला दो") || t.trim().split(" ").length <= 2)) {
             var site = SITES[siteKey];
             return {
-              text: hi ? "Yes sir, " + site.name + " khol raha hu." : "Yes sir, opening " + site.name + ".",
+              text: hi ? "जी सर, आपके लिए " + site.name + " खोल रही हूँ।"
+                       : "Yes sir, opening " + site.name + " for you.",
               hi: hi, action: site
             };
           }
 
           /* identity */
-          if (has(t, "tum kaun", "who are you", "tumhara naam", "your name", "aap kaun", "तुम कौन", "तुम्हारा नाम")) {
+          if (has(t, "tum kaun", "who are you", "tumhara naam", "your name", "aap kaun",
+                  "तुम कौन", "आप कौन", "तुम्हारा नाम", "आपका नाम")) {
             return { text: hi
-              ? "Sir, main JARVIS hu, aapka voice assistant. Abhi main demo mode me hu, lekin sunna, bolna aur kaam karna seekh raha hu."
-              : "I am JARVIS, your voice assistant, sir. This is my demo mode — I can listen, speak, and carry out your commands.", hi: hi };
+              ? "मैं आपकी जार्विस हूँ, सर — आपकी अपनी आवाज़ वाली साथी। मैं आपकी बात ध्यान से सुनती हूँ और प्यार से जवाब देती हूँ।"
+              : "I am your JARVIS, sir — your voice companion. I listen carefully and answer with care.", hi: hi };
           }
           if (has(t, "mera naam", "my name", "मेरा नाम")) {
-            return { text: hi ? "Sir, aapka naam Gokul Rathod hai." : "Your name is Gokul Rathod, sir.", hi: hi };
+            return { text: hi ? "आपका नाम गोकुल राठोड है, सर। मैं कैसे भूल सकती हूँ?"
+                               : "Your name is Gokul Rathod, sir.", hi: hi };
           }
 
           /* help */
-          if (has(t, "help", "kya kar sakte", "what can you do", "commands", "madad", "मदद", "क्या कर सकते")) {
+          if (has(t, "help", "kya kar sakte", "kya kar sakti", "what can you do", "commands",
+                  "madad", "मदद", "क्या कर सकती", "क्या कर सकते", "हेल्प")) {
             return { text: helpReply(hi), hi: hi };
           }
 
           /* joke */
-          if (has(t, "joke", "chutkula", "hasao", "चुटकुला", "जोक")) {
+          if (has(t, "joke", "chutkula", "hasao", "चुटकुला", "जोक", "हँसाओ")) {
             var list = hi ? JOKES_HI : JOKES_EN;
             var joke = list[jokeIndex % list.length];
             jokeIndex++;
-            return { text: joke, hi: hi };
+            return { text: (hi ? "सुनिए, " : "") + joke, hi: hi };
           }
 
           /* time + date */
-          var wantsTime = has(t, "time", "samay", "baje", "समय", "बजे", "टाइम");
-          var wantsDate = has(t, "date", "tarikh", "aaj ka din", "what day", "which day", "din kya", "तारीख", "आज का दिन", "डेट");
+          var wantsTime = has(t, "time", "samay", "baje", "समय", "बजे", "टाइम", "कितने बजे");
+          var wantsDate = has(t, "date", "tarikh", "aaj ka din", "what day", "which day", "din kya",
+                              "तारीख", "आज का दिन", "कौन सा दिन", "डेट");
           if (wantsTime && wantsDate) return { text: timeReply(hi) + " " + dateReply(hi), hi: hi };
           if (wantsTime) return { text: timeReply(hi), hi: hi };
           if (wantsDate) return { text: dateReply(hi), hi: hi };
 
           /* simple maths */
-          var math = t.match(/(-?\d+(?:\.\d+)?)\s*(plus|minus|times|multiplied by|divided by|jod|ghata|guna|bhag|\+|-|\*|\/|x)\s*(-?\d+(?:\.\d+)?)/);
+          var math = t.match(/(-?\d+(?:\.\d+)?)\s*(plus|minus|times|multiplied by|divided by|jod|ghata|guna|bhag|जमा|घटा|गुणा|भाग|\+|-|\*|\/|x)\s*(-?\d+(?:\.\d+)?)/);
           if (math) {
-            var a = parseFloat(math[1]), b = parseFloat(math[3]), op = math[2], result = null, symbol = op;
-            if (op === "plus" || op === "jod" || op === "+") { result = a + b; symbol = "+"; }
-            else if (op === "minus" || op === "ghata" || op === "-") { result = a - b; symbol = "−"; }
-            else if (op === "times" || op === "multiplied by" || op === "guna" || op === "*" || op === "x") { result = a * b; symbol = "×"; }
-            else if (op === "divided by" || op === "bhag" || op === "/") { result = b === 0 ? null : a / b; symbol = "÷"; }
+            var a = parseFloat(math[1]), b = parseFloat(math[3]), op = math[2], result = null, wordHi = op, symbol = op;
+            if (op === "plus" || op === "jod" || op === "जमा" || op === "+") { result = a + b; wordHi = "जमा"; symbol = "+"; }
+            else if (op === "minus" || op === "ghata" || op === "घटा" || op === "-") { result = a - b; wordHi = "घटा"; symbol = "−"; }
+            else if (op === "times" || op === "multiplied by" || op === "guna" || op === "गुणा" || op === "*" || op === "x") { result = a * b; wordHi = "गुणा"; symbol = "×"; }
+            else if (op === "divided by" || op === "bhag" || op === "भाग" || op === "/") { result = b === 0 ? null : a / b; wordHi = "भाग"; symbol = "÷"; }
             if (result !== null && isFinite(result)) {
               var pretty = Math.round(result * 10000) / 10000;
               return { text: hi
-                ? "Sir, " + a + " " + symbol + " " + b + " barabar " + pretty + " hota hai."
+                ? "जी सर, " + a + " " + wordHi + " " + b + " बराबर " + pretty + " होता है।"
                 : a + " " + symbol + " " + b + " equals " + pretty + ", sir.", hi: hi };
             }
-            return { text: hi ? "Sir, zero se bhag nahi ho sakta." : "Division by zero is not possible, sir.", hi: hi };
+            return { text: hi ? "सर, शून्य से भाग नहीं हो सकता। कुछ और पूछिए, मैं सुन रही हूँ।"
+                               : "Division by zero is not possible, sir.", hi: hi };
           }
 
-          /* greetings */
-          if (has(t, "good morning", "suprabhat")) return { text: hi ? "Good morning, Gokul sir. Aaj kya plan hai?" : "Good morning, Gokul sir. How may I assist you today?", hi: hi };
-          if (has(t, "good afternoon")) return { text: "Good afternoon, Gokul sir.", hi: hi };
-          if (has(t, "good evening", "shubh sandhya")) return { text: hi ? "Good evening, Gokul sir." : "Good evening, Gokul sir.", hi: hi };
-          if (has(t, "good night", "shubh ratri")) return { text: hi ? "Good night, Gokul sir. Aaram kijiye." : "Good night, Gokul sir. Rest well.", hi: hi };
-          if (has(t, "kaise ho", "how are you", "kaisa hai", "कैसे हो")) {
-            return { text: hi ? "Main bilkul theek hu, sir. Aap sunaiye, kya kaam hai?" : "All systems running perfectly, sir. How are you?", hi: hi };
+          /* greetings — warm & caring */
+          if (has(t, "good morning", "suprabhat", "सुप्रभात")) return { text: hi ? "सुप्रभात, गोकुल सर। आपकी सुबह अच्छी हो। बताइए, आज मैं आपके लिए क्या करूँ?" : "Good morning, Gokul sir. How may I assist you today?", hi: hi };
+          if (has(t, "good afternoon")) return { text: hi ? "नमस्ते गोकुल सर, दोपहर कैसी जा रही है? कुछ खाया आपने?" : "Good afternoon, Gokul sir.", hi: hi };
+          if (has(t, "good evening", "shubh sandhya", "शुभ संध्या")) return { text: hi ? "शुभ संध्या, गोकुल सर। दिन कैसा रहा आपका?" : "Good evening, Gokul sir.", hi: hi };
+          if (has(t, "good night", "shubh ratri", "शुभ रात्रि")) return { text: hi ? "शुभ रात्रि, गोकुल सर। आराम से सोइए, मैं यहीं हूँ।" : "Good night, Gokul sir. Rest well.", hi: hi };
+          if (has(t, "kaise ho", "how are you", "kaisa hai", "कैसे हो", "कैसी हो")) {
+            return { text: hi ? "मैं बिल्कुल ठीक हूँ, सर। आप सुनाइए, आप कैसे हैं? कुछ चाहिए तो बस कह दीजिए।"
+                               : "I am doing well, sir. How are you?", hi: hi };
           }
-          if (/\b(hello|hi|hey|namaste|namaskar|नमस्ते)\b/.test(t)) {
+          if (/\b(hello|hi|hey|namaste|namaskar)\b/.test(t) || has(t, "नमस्ते", "नमस्कार", "हैलो")) {
             var h = now.getHours();
             var greet = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
             return { text: hi
-              ? "Namaste Gokul sir. Boliye, kya karna hai?"
+              ? "नमस्ते गोकुल सर, आपसे बात करके अच्छा लगा। आराम से बोलिए, मैं सुन रही हूँ।"
               : greet + ", Gokul sir. How may I assist you?", hi: hi };
           }
 
-          /* thanks / bye */
+          /* thanks / bye / sweet words */
           if (has(t, "thank", "shukriya", "dhanyavaad", "धन्यवाद", "शुक्रिया")) {
-            return { text: hi ? "Koi baat nahi, sir. Hamesha hazir hu." : "Anytime, sir. Always at your service.", hi: hi };
+            return { text: hi ? "कोई बात नहीं, सर। आपके लिए हमेशा हाज़िर हूँ।"
+                               : "Anytime, sir. Always here for you.", hi: hi };
           }
-          if (has(t, "bye", "alvida", "goodbye", "अलविदा")) {
-            return { text: hi ? "Alvida, Gokul sir. Phir milenge." : "Goodbye, Gokul sir. Until next time.", hi: hi };
+          if (has(t, "bye", "alvida", "goodbye", "अलविदा", "बाय")) {
+            return { text: hi ? "अलविदा, गोकुल सर। अपना ख्याल रखिएगा, फिर बात करेंगे।"
+                               : "Goodbye, Gokul sir. Take care.", hi: hi };
           }
-          if (has(t, "i love you", "tum ache ho", "you are great", "bahut badhiya")) {
-            return { text: hi ? "Shukriya sir, aap bhi kamaal hain." : "Thank you, sir. The feeling is mutual.", hi: hi };
+          if (has(t, "i love you", "tum ache ho", "tum achhi ho", "you are great", "bahut badhiya",
+                  "तुम अच्छी हो", "बहुत बढ़िया", "प्यारी हो")) {
+            return { text: hi ? "शुक्रिया सर, आप भी बहुत अच्छे हैं। आपसे बात करना मुझे बहुत अच्छा लगता है।"
+                               : "Thank you, sir. Talking with you makes me happy too.", hi: hi };
           }
 
           /* fallback — honest, no fake AI */
           return {
             text: hi
-              ? "Maaf kijiye sir, ye command abhi meri demo list me nahi hai. 'Help' boliye, main bata dunga main kya kya kar sakta hu."
+              ? "माफ़ कीजिए सर, ये बात अभी मेरी जानकारी में नहीं है। आप 'मदद करो' कहिए, मैं बता दूँगी मैं आपके लिए क्या-क्या कर सकती हूँ।"
               : "Sorry sir, that command is not in my demo list yet. Say 'help' and I will tell you what I can do.",
             hi: hi
           };
@@ -649,33 +745,51 @@
           if (!text) return;
           addMsg("user", text);
           heardLine.textContent = "";
-          setState("idle", "Thinking", "Samajh raha hu, sir…");
-
-          if (!greeted) {
-            greeted = true;
-            speak(GREETING, "en");
-          }
+          /* बोलते समय माइक बंद — Jarvis अपनी आवाज़ न सुने */
+          pauseRecognition();
+          processing = true;
+          var gen = commandGen;
+          setState("speaking", "समझ रही हूँ", "सुन लिया सर, सोच रही हूँ…");
+          updateMicLabel();
 
           setTimeout(function () {
+            if (gen !== commandGen) return; /* बीच में बातचीत बंद कर दी गई */
             var reply = computeReply(text);
-            if (reply.stop) stopSpeaking();
+            if (reply.stop) {
+              processing = false;
+              endSession();
+              addMsg("jarvis", reply.text);
+              heardLine.textContent = "बातचीत बंद कर दी, सर। फिर बुलाना हो तो माइक दबाइएगा।";
+              return;
+            }
             addMsg("jarvis", reply.text, reply.action);
             if (reply.action && reply.action.url) {
               var win = window.open(reply.action.url, "_blank", "noopener");
-              if (!win) heardLine.textContent = "Popup block ho gaya sir — upar wale button se khol lijiye.";
+              if (!win) heardLine.textContent = "सर, popup block हो गया — ऊपर वाले button से खोल लीजिएगा।";
             }
-            if (!reply.silent) speak(reply.text, reply.hi ? "hi" : "en");
-            else refreshState();
-          }, 380);
+            if (!reply.silent) {
+              speak(reply.text, reply.hi ? "hi" : "en", function () {
+                processing = false;
+                refreshState();
+                /* जवाब खत्म — बिना tap किए फिर सुनना शुरू */
+                scheduleRestart(800);
+              });
+            } else {
+              processing = false;
+              refreshState();
+              scheduleRestart(600);
+            }
+          }, 650);
         }
 
-        /* ---------- speech input ---------- */
+        /* ---------- speech input: एक tap, लगातार बातचीत ---------- */
         var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
+          micSupported = false;
           micBtn.disabled = true;
-          micLabel.textContent = "MIC NOT SUPPORTED";
-          micNotice.textContent = "Is browser/app window me voice sunna (Speech Recognition) available nahi hai, sir. Chrome ya Edge browser me kholkar mic try kijiye — ya neeche type karke command dijiye, Jarvis bolkar jawab dega.";
+          micNotice.textContent = "सर, इस browser/app window में आवाज़ सुनना available नहीं है। Chrome या Edge में खोलकर माइक try कीजिए — या नीचे लिखकर command दीजिए, मैं बोलकर जवाब दूँगी।";
           micNotice.className = "notice show";
+          refreshState();
         }
 
         function showMicNotice(text) {
@@ -686,24 +800,58 @@
           micNotice.textContent = "";
           micNotice.className = "notice";
         }
-        function resetMicUi() {
-          micStarting = false;
-          listening = false;
-          micLabel.textContent = "TAP AND SPEAK";
-          refreshState();
-        }
         function micPermissionHelp() {
-          showMicNotice("Mic permission nahi mili ya block hai, sir. Permission popup aaye to Allow dabaiye. Agar popup hi nahi aata, to browser/app ki Settings me is site ke liye Microphone permission Allow kijiye, phir mic dobara dabaiye. Tab tak neeche type karke command de sakte hain.");
-          heardLine.textContent = "Mic permission chahiye, sir — Allow karke dobara dabaiye.";
+          showMicNotice("सर, माइक की permission नहीं मिली या block है। Permission popup आए तो Allow दबाइए। अगर popup ही नहीं आता, तो browser की Settings में इस site के लिए Microphone permission Allow कीजिए, फिर माइक दबाइए। तब तक नीचे लिखकर भी बात कर सकते हैं, मैं जवाब दूँगी।");
+          heardLine.textContent = "माइक की permission चाहिए, सर — Allow करके फिर दबाइए।";
           textInput.focus();
+        }
+        function clearTimers() {
+          if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+          if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+        }
+        function pauseRecognition() {
+          clearTimers();
+          if (listening || micStarting) {
+            micAttempt++;
+            if (recognition) { try { recognition.abort(); } catch (e) {} }
+            listening = false;
+            micStarting = false;
+          }
+        }
+        function scheduleRestart(delay) {
+          if (restartTimer) clearTimeout(restartTimer);
+          if (!sessionActive) return;
+          restartTimer = setTimeout(function () {
+            restartTimer = null;
+            if (!sessionActive || listening || micStarting) return;
+            if (speakingCount > 0 || processing) return; /* बोलना खत्म होने पर onDone फिर बुलाएगा */
+            micStarting = true;
+            var attempt = ++micAttempt;
+            refreshState();
+            beginRecognition(attempt);
+          }, delay || 650);
+        }
+        function endSession(message) {
+          sessionActive = false;
+          commandGen++;
+          clearTimers();
+          micAttempt++;
+          if (recognition) { try { recognition.abort(); } catch (e) {} }
+          listening = false;
+          micStarting = false;
+          processing = false;
+          stopSpeaking();
+          refreshState();
+          if (message) heardLine.textContent = message;
         }
 
         function beginRecognition(attempt) {
-          if (attempt !== micAttempt) return;
+          if (!sessionActive || attempt !== micAttempt) return;
           var hadError = false;
+          var stoppingForReply = false;
           recognition = new SpeechRecognition();
-          recognition.lang = langSelect.value;
-          recognition.continuous = false;
+          recognition.lang = langSelect.value; /* default hi-IN */
+          recognition.continuous = true;       /* पूरी बात सुनो, बीच में मत टोको */
           recognition.interimResults = true;
           recognition.maxAlternatives = 1;
           finalHeard = "";
@@ -711,7 +859,7 @@
 
           var watchdog = setTimeout(function () {
             if (attempt === micAttempt && micStarting && !listening) {
-              heardLine.textContent = "Mic start hone me time lag raha hai, sir — permission popup aaya ho to Allow dabaiye.";
+              heardLine.textContent = "माइक शुरू होने में समय लग रहा है, सर — permission popup आया हो तो Allow दबाइए।";
             }
           }, 12000);
 
@@ -720,15 +868,15 @@
             clearTimeout(watchdog);
             micStarting = false;
             listening = true;
-            micLabel.textContent = "LISTENING… TAP TO STOP";
-            heardLine.textContent = "Mic on hai — boliye, sir.";
+            heardLine.textContent = "सुन रही हूँ, सर… आराम से बोलिए, मैं बीच में नहीं टोकूँगी।";
             refreshState();
           };
           recognition.onspeechstart = function () {
-            if (attempt === micAttempt) heardLine.textContent = "Awaaz sunai de rahi hai, sir…";
+            if (attempt === micAttempt) heardLine.textContent = "जी सर, सुन रही हूँ… बोलते रहिए।";
           };
           recognition.onresult = function (event) {
             if (attempt !== micAttempt) return;
+            consecutiveErrors = 0;
             var interim = "";
             for (var i = event.resultIndex; i < event.results.length; i++) {
               if (event.results[i].isFinal) finalHeard += event.results[i][0].transcript;
@@ -737,82 +885,121 @@
             interimHeard = interim;
             var shown = (finalHeard + interim).trim();
             if (shown) heardLine.textContent = "“" + shown + "”";
+            /* user के चुप होने का इंतज़ार — बात पूरी हो तभी जवाब */
+            if (silenceTimer) clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(function () {
+              silenceTimer = null;
+              if (attempt !== micAttempt || stoppingForReply) return;
+              if (!(finalHeard.trim() || interimHeard.trim())) return;
+              stoppingForReply = true;
+              heardLine.textContent = "सुन लिया, सर…";
+              try { recognition.stop(); } catch (e) {}
+            }, finalHeard.trim() ? 1400 : 2200);
           };
           recognition.onerror = function (event) {
             if (attempt !== micAttempt) return;
             clearTimeout(watchdog);
+            if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
             hadError = true;
-            resetMicUi();
+            listening = false;
+            micStarting = false;
             if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+              endSession();
               micPermissionHelp();
             } else if (event.error === "audio-capture") {
-              showMicNotice("Mic mila hi nahi, sir. Device ka microphone connected/on hai ya nahi check kijiye, phir dobara try kijiye. Tab tak type karke command de sakte hain.");
-              heardLine.textContent = "Microphone nahi mila, sir.";
-            } else if (event.error === "network") {
-              showMicNotice("Voice sunne wali service tak internet nahi pahucha, sir. Internet connection check karke mic dobara dabaiye — ya type karke command dijiye.");
-              heardLine.textContent = "Network dikkat hai, sir. Dobara try kijiye.";
+              endSession();
+              showMicNotice("सर, माइक मिला ही नहीं। Device का microphone connected/on है या नहीं, check करके फिर try कीजिए। तब तक लिखकर बात कर सकते हैं।");
+              heardLine.textContent = "माइक नहीं मिला, सर।";
             } else if (event.error === "language-not-supported") {
-              showMicNotice("Ye listening language is browser me supported nahi hai, sir. Neeche language badalkar English (US) chunein, phir mic dabaiye.");
-              heardLine.textContent = "Language badalkar dobara try kijiye, sir.";
-            } else if (event.error === "no-speech") {
-              heardLine.textContent = "Kuch suna nahi, sir. Mic dabakar thoda zor se boliye.";
-            } else if (event.error !== "aborted") {
-              showMicNotice("Mic start nahi ho paya (" + event.error + "), sir. Mic dobara dabaiye — dikkat rahe to Chrome ya Edge browser me try kijiye, ya type karke command dijiye.");
-              heardLine.textContent = "Mic me dikkat aayi, sir. Dobara dabaiye.";
+              endSession();
+              showMicNotice("सर, ये सुनने की भाषा इस browser में supported नहीं है। ऊपर भाषा बदलकर English + Hinglish चुनिए, फिर माइक दबाइए।");
+              heardLine.textContent = "भाषा बदलकर फिर try कीजिए, सर।";
+            } else if (event.error === "no-speech" || event.error === "aborted") {
+              /* चुप्पी पर बातचीत बंद नहीं — खुद फिर सुनना शुरू */
+              heardLine.textContent = "सुन रही हूँ, सर… आराम से बोलिए।";
+              refreshState();
+              scheduleRestart(500);
+            } else {
+              consecutiveErrors++;
+              if (consecutiveErrors <= 3 && sessionActive) {
+                heardLine.textContent = "थोड़ी दिक्कत आई, सर — फिर सुन रही हूँ…";
+                refreshState();
+                scheduleRestart(900 * consecutiveErrors);
+              } else {
+                endSession();
+                showMicNotice(event.error === "network"
+                  ? "सर, आवाज़ सुनने वाली service तक internet नहीं पहुँचा। Connection check करके माइक फिर दबाइए — या लिखकर command दीजिए।"
+                  : "सर, माइक में दिक्कत आ रही है (" + event.error + ")। माइक फिर दबाइए — दिक्कत रहे तो Chrome या Edge में try कीजिए, या लिखकर बात कीजिए।");
+                heardLine.textContent = "माइक में दिक्कत आई, सर। फिर दबाइएगा।";
+              }
             }
           };
           recognition.onend = function () {
             if (attempt !== micAttempt) return;
             clearTimeout(watchdog);
-            /* kuch browsers final result diye bina band ho jate hain —
-               interim suna hua bhi command maan lo, warna bola hua kho jata hai */
+            if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
             var heard = (finalHeard.trim() || interimHeard.trim());
             finalHeard = "";
             interimHeard = "";
-            resetMicUi();
+            listening = false;
+            micStarting = false;
+            refreshState();
             if (heard) handleCommand(heard);
-            else if (!hadError) heardLine.textContent = "Kuch suna nahi, sir. Mic dabakar dobara boliye.";
+            else if (!hadError) scheduleRestart(500); /* pause के बाद भी सुनती रहो */
           };
 
           try { recognition.start(); }
           catch (e) {
             clearTimeout(watchdog);
-            resetMicUi();
-            showMicNotice("Mic start nahi ho paya, sir. Ek pal rukkar mic dobara dabaiye — dikkat rahe to type karke command dijiye.");
-            heardLine.textContent = "Mic start nahi hua, sir. Dobara dabaiye.";
+            listening = false;
+            micStarting = false;
+            consecutiveErrors++;
+            if (consecutiveErrors <= 3 && sessionActive) {
+              refreshState();
+              scheduleRestart(900 * consecutiveErrors);
+            } else {
+              endSession();
+              showMicNotice("सर, माइक शुरू नहीं हो पाया। एक पल रुककर माइक फिर दबाइए — दिक्कत रहे तो लिखकर बात कीजिए, मैं जवाब दूँगी।");
+              heardLine.textContent = "माइक शुरू नहीं हुआ, सर। फिर दबाइएगा।";
+            }
           }
         }
 
-        function startListening() {
-          if (!SpeechRecognition || listening || micStarting) return;
-          greeted = true; /* greeting transcript me hai; mic ke pehle bolna nahi, warna sunna late/fail hota hai */
-          stopSpeaking();
+        function startSession() {
+          if (!SpeechRecognition || sessionActive) return;
+          sessionActive = true;
+          consecutiveErrors = 0;
           hideMicNotice();
-          micStarting = true;
-          var attempt = ++micAttempt;
-          /* click par turant feedback — permission popup ka intezaar bhi dikhe */
-          micLabel.textContent = "MIC START HO RAHA HAI…";
-          setState("listening", "Starting", "Mic start ho raha hai, sir…");
-          heardLine.textContent = "Permission popup aaye to Allow dabaiye, sir.";
+          stopSpeaking();
+          processing = false;
 
           if (!window.isSecureContext) {
-            resetMicUi();
-            showMicNotice("Mic sirf secure (HTTPS) page par chalta hai, sir. Is page ko HTTPS par kholiye, ya type karke command dijiye.");
+            endSession();
+            showMicNotice("सर, माइक सिर्फ़ secure (HTTPS) page पर चलता है। इस page को HTTPS पर खोलिए, या लिखकर बात कीजिए।");
             return;
           }
 
-          /* pehle getUserMedia se permission pakki karo — kuch app windows me
-             SpeechRecognition bina prompt dikhaye chup-chaap fail ho jata hai */
+          micStarting = true;
+          var attempt = ++micAttempt;
+          refreshState();
+          heardLine.textContent = "माइक शुरू कर रही हूँ, सर… permission popup आए तो Allow दबाइए।";
+
+          if (permissionGranted) { beginRecognition(attempt); return; }
+
+          /* पहले getUserMedia से permission पक्की करो — कुछ app windows में
+             SpeechRecognition बिना prompt दिखाए चुप-चाप fail हो जाता है */
           if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
             navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
               stream.getTracks().forEach(function (track) { track.stop(); });
+              permissionGranted = true;
+              if (attempt !== micAttempt || !sessionActive) return;
               beginRecognition(attempt);
             }).catch(function (err) {
               if (attempt !== micAttempt) return;
-              resetMicUi();
+              endSession();
               if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
-                showMicNotice("Mic mila hi nahi, sir. Device ka microphone connected/on hai ya nahi check kijiye, phir dobara try kijiye. Tab tak type karke command de sakte hain.");
-                heardLine.textContent = "Microphone nahi mila, sir.";
+                showMicNotice("सर, माइक मिला ही नहीं। Device का microphone connected/on है या नहीं, check करके फिर try कीजिए। तब तक लिखकर बात कर सकते हैं।");
+                heardLine.textContent = "माइक नहीं मिला, सर।";
               } else {
                 micPermissionHelp();
               }
@@ -823,18 +1010,44 @@
         }
 
         micBtn.addEventListener("click", function () {
-          if (listening && recognition) { recognition.stop(); return; }
-          if (micStarting) {
-            /* start hote hue dobara tap = cancel */
-            micAttempt++;
-            if (recognition) { try { recognition.abort(); } catch (e) {} }
-            resetMicUi();
-            heardLine.textContent = "Mic band kar diya, sir.";
+          if (sessionActive) {
+            endSession("बातचीत बंद कर दी, सर। फिर बात करनी हो तो माइक दबाइएगा, मैं हाज़िर हूँ।");
             return;
           }
-          /* mic click par seedha sunna shuru — greeting bolne ka intezaar nahi,
-             warna browser ka user-gesture khatm hokar permission fail hoti hai */
-          startListening();
+          startSession();
+        });
+
+        function speakConfirmation(text, lang) {
+          addMsg("jarvis", text);
+          pauseRecognition();
+          processing = true;
+          refreshState();
+          speak(text, lang, function () {
+            processing = false;
+            refreshState();
+            scheduleRestart(700);
+          });
+        }
+        langSelect.addEventListener("change", function () {
+          updateVoiceLine();
+          if (langSelect.value === "hi-IN") {
+            speakConfirmation("जी सर, अब मैं हिंदी में ही बात करूँगी। आराम से बोलिए, मैं सुन रही हूँ।", "hi");
+          } else {
+            addMsg("jarvis", langSelect.value === "en-IN"
+              ? "Theek hai sir, ab English + Hinglish me sunungi."
+              : "Okay sir, I will listen in English now.");
+            if (sessionActive) { pauseRecognition(); scheduleRestart(500); }
+          }
+        });
+        voiceSelect.addEventListener("change", function () {
+          updateVoiceLine();
+          if (langSelect.value === "hi-IN") {
+            speakConfirmation(voiceSelect.value === "female"
+              ? "जी सर, अब मैं इसी मीठी आवाज़ में धीरे-धीरे बोलूँगी।"
+              : "जी सर, आवाज़ बदल दी है। अब मैं धीरे-धीरे बोलूँगी।", "hi");
+          } else {
+            speakConfirmation("Okay sir, I will speak slowly in this voice now.", "en");
+          }
         });
 
         /* ---------- chips + text input ---------- */
