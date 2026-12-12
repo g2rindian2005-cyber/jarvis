@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Jarvis Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #070f24;
+        --bg2: #0a1733;
+        --panel: rgba(13, 30, 64, 0.72);
+        --line: rgba(56, 189, 248, 0.28);
+        --cyan: #38bdf8;
+        --cyan-bright: #a5f3fc;
+        --blue: #2563eb;
+        --text: #e8f4ff;
+        --muted: #93b4d8;
+        --user-bg: rgba(37, 99, 235, 0.35);
+        --jarvis-bg: rgba(8, 47, 73, 0.65);
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100dvh;
+        font-family: "Rajdhani", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(900px 520px at 50% -10%, rgba(37, 99, 235, 0.35), transparent 60%),
+          radial-gradient(700px 500px at 85% 110%, rgba(14, 165, 233, 0.16), transparent 60%),
+          linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+          var(--bg);
+        background-size: auto, auto, 44px 44px, 44px 44px, auto;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 18px 10px; }
+
+      /* ---------- top strip ---------- */
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; padding: 4px 2px 14px;
+      }
+      .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+      .brand h1 {
+        font-family: "Orbitron", sans-serif; font-size: clamp(26px, 5vw, 40px);
+        font-weight: 900; letter-spacing: 0.34em; margin: 0; color: #fff;
+        text-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 46px rgba(37, 99, 235, 0.6);
+      }
+      .brand .sub { color: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: 0.08em; white-space: nowrap; }
+      .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .clock {
+        font-family: "Orbitron", sans-serif; font-size: 15px; font-weight: 700;
+        color: var(--cyan-bright); letter-spacing: 0.12em;
+        border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+        background: rgba(8, 25, 54, 0.7);
+      }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 15px; letter-spacing: 0.06em;
+        border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+        background: rgba(8, 25, 54, 0.7); color: var(--cyan-bright);
+      }
+      .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); flex: none; }
+      body[data-state="listening"] .status-dot { background: #4ade80; box-shadow: 0 0 12px #4ade80; animation: blink 0.9s ease-in-out infinite; }
+      body[data-state="speaking"] .status-dot { background: #facc15; box-shadow: 0 0 12px #facc15; animation: blink 0.55s ease-in-out infinite; }
+      @keyframes blink { 50% { opacity: 0.35; } }
+
+      /* ---------- layout ---------- */
+      .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 18px; align-items: start; }
+      .panel {
+        min-width: 0; max-width: 100%;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+        padding: 22px; backdrop-filter: blur(6px);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(165, 243, 252, 0.12);
+      }
+
+      /* ---------- arc reactor ---------- */
+      .reactor-zone { display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .reactor { position: relative; width: min(320px, 76vw); aspect-ratio: 1; margin: 6px auto 4px; }
+      .reactor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+      .ring-outer { transform-origin: 50% 50%; animation: spin 26s linear infinite; }
+      .ring-mid { transform-origin: 50% 50%; animation: spin-rev 17s linear infinite; }
+      .ring-ticks { transform-origin: 50% 50%; animation: spin 60s linear infinite; }
+      .ring-segments { transform-origin: 50% 50%; animation: spin-rev 11s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes spin-rev { to { transform: rotate(-360deg); } }
+      .core {
+        position: absolute; inset: 31%; border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #ffffff 0%, #bae6fd 26%, #38bdf8 58%, #0369a1 88%, #082f49 100%);
+        box-shadow:
+          0 0 34px 8px rgba(56, 189, 248, 0.75),
+          0 0 90px 26px rgba(37, 99, 235, 0.45),
+          inset 0 0 26px rgba(255, 255, 255, 0.75);
+        animation: core-pulse 3.2s ease-in-out infinite;
+      }
+      @keyframes core-pulse {
+        0%, 100% { transform: scale(1); filter: brightness(1); }
+        50% { transform: scale(1.045); filter: brightness(1.14); }
+      }
+      .halo {
+        position: absolute; inset: 12%; border-radius: 50%; pointer-events: none;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 0 44px rgba(56, 189, 248, 0.28), inset 0 0 44px rgba(56, 189, 248, 0.18);
+      }
+      body[data-state="listening"] .halo { animation: halo-ping 1.25s ease-out infinite; border-color: rgba(74, 222, 128, 0.6); }
+      body[data-state="listening"] .core { animation-duration: 1.1s; }
+      body[data-state="listening"] .ring-segments { animation-duration: 4s; }
+      body[data-state="speaking"] .core { animation: core-talk 0.42s ease-in-out infinite; }
+      body[data-state="speaking"] .ring-mid { animation-duration: 6s; }
+      @keyframes halo-ping {
+        0% { transform: scale(0.92); opacity: 0.95; }
+        100% { transform: scale(1.14); opacity: 0; }
+      }
+      @keyframes core-talk {
+        0%, 100% { transform: scale(1); filter: brightness(1.05); }
+        50% { transform: scale(1.09); filter: brightness(1.3); }
+      }
+
+      /* waveform bars (speaking) */
+      .wave { display: flex; align-items: center; justify-content: center; gap: 4px; height: 38px; margin-top: 10px; }
+      .wave span {
+        width: 5px; height: 8px; border-radius: 3px;
+        background: linear-gradient(180deg, var(--cyan-bright), var(--blue));
+        box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+        opacity: 0.45; transition: opacity 0.25s;
+      }
+      body[data-state="speaking"] .wave span { opacity: 1; animation: wave-bounce 0.7s ease-in-out infinite; }
+      body[data-state="listening"] .wave span { opacity: 0.85; animation: wave-bounce 1.15s ease-in-out infinite; }
+      @keyframes wave-bounce {
+        0%, 100% { height: 8px; }
+        50% { height: 34px; }
+      }
+
+      .state-line { min-height: 30px; font-size: 19px; font-weight: 700; letter-spacing: 0.05em; color: var(--cyan-bright); margin: 6px 0 2px; }
+      .heard-line { min-height: 26px; font-size: 17px; font-weight: 600; color: var(--muted); margin: 0 0 14px; padding: 0 6px; overflow-wrap: anywhere; }
+
+      .mic-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+        max-width: 100%; white-space: normal; text-align: center;
+        min-height: 62px; padding: 14px 34px; border-radius: 999px; cursor: pointer;
+        font-family: "Orbitron", sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.1em;
+        color: #04182e; border: 1px solid rgba(165, 243, 252, 0.9);
+        background: linear-gradient(180deg, #7dd3fc, #0284c7);
+        box-shadow: 0 0 26px rgba(56, 189, 248, 0.65), 0 10px 26px rgba(0, 0, 0, 0.45);
+        transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+      }
+      .mic-btn:hover { filter: brightness(1.1); }
+      .mic-btn:active { transform: scale(0.97); }
+      .mic-btn svg { width: 24px; height: 24px; flex: none; }
+      body[data-state="listening"] .mic-btn {
+        background: linear-gradient(180deg, #86efac, #16a34a); color: #052e12;
+        box-shadow: 0 0 34px rgba(74, 222, 128, 0.8), 0 10px 26px rgba(0, 0, 0, 0.45);
+      }
+      .mic-btn[disabled] { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.4); }
+      .mic-hint { color: var(--muted); font-size: 15px; font-weight: 600; margin: 12px 0 0; }
+      .lang-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+      .lang-row label { font-weight: 700; color: var(--muted); font-size: 15px; letter-spacing: 0.05em; }
+      .lang-row select {
+        max-width: 100%; min-height: 44px; border-radius: 12px; padding: 8px 12px; cursor: pointer;
+        background: var(--bg2); color: var(--text); border: 1px solid var(--line);
+        font-family: inherit; font-size: 16px; font-weight: 600;
+      }
+      .notice {
+        display: none; margin-top: 16px; text-align: left; font-size: 16px; font-weight: 600;
+        color: #fde68a; background: rgba(120, 53, 15, 0.35); border: 1px solid rgba(251, 191, 36, 0.45);
+        border-radius: 14px; padding: 12px 16px; line-height: 1.45;
+      }
+      .notice.show { display: block; }
+
+      /* ---------- right column ---------- */
+      .col-title {
+        font-family: "Orbitron", sans-serif; font-size: 14px; font-weight: 700;
+        letter-spacing: 0.28em; color: var(--cyan); margin: 0 0 12px;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
+      .chip {
+        min-height: 44px; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+        background: rgba(14, 42, 92, 0.85); color: var(--cyan-bright);
+        border: 1px solid var(--line); font-family: inherit; font-size: 16px; font-weight: 700;
+        transition: background 0.15s, transform 0.15s;
+      }
+      .chip:hover { background: rgba(2, 132, 199, 0.5); }
+      .chip:active { transform: scale(0.96); }
+
+      .transcript {
+        display: flex; flex-direction: column; gap: 10px;
+        max-height: 430px; overflow-y: auto; padding: 4px 2px 8px;
+        scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.5) transparent;
+      }
+      .msg { max-width: 88%; padding: 11px 16px; border-radius: 18px; font-size: 18px; font-weight: 600; line-height: 1.42; overflow-wrap: anywhere; white-space: pre-wrap; }
+      .msg .who { display: block; font-family: "Orbitron", sans-serif; font-size: 10px; letter-spacing: 0.3em; margin-bottom: 4px; opacity: 0.85; }
+      .msg.user { align-self: flex-end; background: var(--user-bg); border: 1px solid rgba(96, 165, 250, 0.55); border-bottom-right-radius: 6px; }
+      .msg.user .who { color: #bfdbfe; text-align: right; }
+      .msg.jarvis { align-self: flex-start; background: var(--jarvis-bg); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+      .msg.jarvis .who { color: var(--cyan); }
+      .msg a.open-link {
+        display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px;
+        padding: 7px 16px; border-radius: 999px; text-decoration: none;
+        background: linear-gradient(180deg, #7dd3fc, #0284c7); color: #04182e; font-weight: 700;
+      }
+
+      .input-row { display: flex; gap: 10px; margin-top: 16px; }
+      .input-row input {
+        flex: 1; min-width: 0; min-height: 54px; border-radius: 16px; padding: 12px 18px;
+        background: rgba(4, 16, 38, 0.9); color: var(--text); border: 1px solid var(--line);
+        font-family: inherit; font-size: 18px; font-weight: 600; outline: none;
+      }
+      .input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); }
+      .input-row input::placeholder { color: #5f7fa6; }
+      .send-btn {
+        min-height: 54px; min-width: 54px; padding: 12px 24px; border-radius: 16px; cursor: pointer;
+        font-family: "Orbitron", sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.08em;
+        color: #04182e; border: 1px solid rgba(165, 243, 252, 0.9);
+        background: linear-gradient(180deg, #7dd3fc, #0284c7);
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+      }
+      .send-btn:active { transform: scale(0.96); }
+
+      footer {
+        text-align: center; color: #5f7fa6; font-size: 14.5px; font-weight: 600;
+        padding: 16px 10px 8px; line-height: 1.5;
+      }
+
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .mic-btn { padding: 14px 22px; font-size: 15px; }
+        .send-btn { padding: 12px 16px; }
+        .panel { padding: 18px 16px; }
+        .transcript { max-height: 360px; }
+        .brand .sub { display: none; }
+        .msg { max-width: 94%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ring-outer, .ring-mid, .ring-ticks, .ring-segments, .core,
+        .wave span, .status-dot, .halo { animation: none !important; }
+      }
+    </style>
+  </head>
+  <body data-state="idle">
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <h1>JARVIS</h1>
+          <span class="sub">VOICE ASSISTANT · DEMO</span>
+        </div>
+        <div class="top-right">
+          <span class="clock" id="clock">--:--:--</span>
+          <span class="status-pill"><span class="status-dot"></span><span id="statusText">Ready</span></span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- Reactor + mic -->
+        <section class="panel reactor-zone" aria-label="Jarvis core">
+          <div class="reactor" aria-hidden="true">
+            <div class="halo"></div>
+            <svg viewBox="0 0 200 200" fill="none">
+              <g class="ring-ticks" stroke="rgba(56,189,248,0.55)" stroke-width="3" stroke-dasharray="2 7.42">
+                <circle cx="100" cy="100" r="96" />
+              </g>
+              <g class="ring-outer" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="100" cy="100" r="86" stroke-dasharray="120 60 40 60 180 80" opacity="0.95" />
+              </g>
+              <g class="ring-mid" stroke="#2563eb" stroke-width="7" stroke-linecap="round">
+                <circle cx="100" cy="100" r="74" stroke-dasharray="52 26" opacity="0.85" />
+              </g>
+              <g class="ring-segments" stroke="#a5f3fc" stroke-width="4" stroke-linecap="round">
+                <circle cx="100" cy="100" r="60" stroke-dasharray="26 14" opacity="0.9" />
+              </g>
+              <circle cx="100" cy="100" r="48" stroke="rgba(56,189,248,0.5)" stroke-width="1.5" />
+            </svg>
+            <div class="core"></div>
+          </div>
+
+          <div class="wave" id="wave" aria-hidden="true"></div>
+          <p class="state-line" id="stateLine">At your service, sir.</p>
+          <p class="heard-line" id="heardLine"></p>
+
+          <button class="mic-btn" id="micBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"></rect>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"></path>
+              <path d="M12 18v3.5"></path>
+            </svg>
+            <span id="micLabel">TAP AND SPEAK</span>
+          </button>
+          <p class="mic-hint">Mic dabaiye, permission popup aaye to Allow kijiye, phir boliye: “Jarvis, time kya hai?” English ya Hinglish — dono chalega.</p>
+
+          <div class="lang-row">
+            <label for="langSelect">Listening language</label>
+            <select id="langSelect">
+              <option value="en-IN" selected>English + Hinglish</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="en-US">English (US)</option>
+            </select>
+          </div>
+
+          <div class="notice" id="micNotice" role="alert"></div>
+        </section>
+
+        <!-- Commands + transcript -->
+        <section class="panel" aria-label="Conversation">
+          <h2 class="col-title">TRY A COMMAND</h2>
+          <div class="chips" id="chips"></div>
+
+          <h2 class="col-title">CONVERSATION</h2>
+          <div class="transcript" id="transcript" aria-live="polite"></div>
+
+          <form class="input-row" id="textForm">
+            <input id="textInput" type="text" autocomplete="off"
+                   placeholder="Type a command… e.g. youtube kholo" aria-label="Type a command" />
+            <button class="send-btn" type="submit">SEND</button>
+          </form>
+        </section>
+      </div>
+
+      <footer>
+        Demo — commands run in this page; speech recognition is provided by your browser and may use its online service. Typed commands stay in the page.<br />
+        Mic ke liye Chrome ya Edge chahiye aur mic permission allow karni hogi. Type karke bhi chala sakte hain.
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var GREETING = "Hello Gokul sir, Jarvis at your service. Tap the mic and speak.";
+        var SITES = {
+          youtube:   { name: "YouTube",    url: "https://www.youtube.com" },
+          google:    { name: "Google",     url: "https://www.google.com" },
+          github:    { name: "GitHub",     url: "https://github.com/g2rindian2005-cyber" },
+          healthcare:{ name: "HealthCare", url: "https://health-care-ngan.netlify.app/" }
+        };
+        var CHIPS = [
+          "Time kya hai?", "Aaj ki date batao", "Joke sunao", "YouTube kholo",
+          "HealthCare kholo", "GitHub kholo", "Google par search karo Iron Man",
+          "Tum kaun ho?", "Mera naam kya hai?", "Help"
+        ];
+        var JOKES_EN = [
+          "Why did the computer go to the doctor? Because it had a virus, sir.",
+          "I would tell you a joke about UDP, sir, but you might not get it. And I would not know.",
+          "Why do programmers prefer dark mode? Because light attracts bugs, sir."
+        ];
+        var JOKES_HI = [
+          "Sir, ek programmer doctor ke paas gaya. Doctor bola, aaram karo. Programmer bola, pehle bug fix kar lu, phir aaram pakka.",
+          "Teacher: Homework kahan hai? Student: Sir, cloud par upload kar diya, ab baarish ka intezaar hai.",
+          "Sir, Wi-Fi ka naam 'batao password' rakha tha. Log poochte hain password kya hai, main kehta hu, wahi to naam hai."
+        ];
+
+        var body = document.body;
+        var statusText = document.getElementById("statusText");
+        var stateLine = document.getElementById("stateLine");
+        var heardLine = document.getElementById("heardLine");
+        var transcript = document.getElementById("transcript");
+        var micBtn = document.getElementById("micBtn");
+        var micLabel = document.getElementById("micLabel");
+        var micNotice = document.getElementById("micNotice");
+        var langSelect = document.getElementById("langSelect");
+        var textForm = document.getElementById("textForm");
+        var textInput = document.getElementById("textInput");
+
+        var greeted = false;
+        var listening = false;
+        var micStarting = false;
+        var micAttempt = 0;
+        var speakingCount = 0;
+        var jokeIndex = 0;
+        var recognition = null;
+        var finalHeard = "";
+        var interimHeard = "";
+
+        /* waveform bars */
+        var wave = document.getElementById("wave");
+        for (var i = 0; i < 22; i++) {
+          var bar = document.createElement("span");
+          bar.style.animationDelay = (Math.abs(11 - i) * 0.045) + "s";
+          wave.appendChild(bar);
+        }
+
+        /* live clock */
+        var clock = document.getElementById("clock");
+        function tickClock() {
+          var now = new Date();
+          clock.textContent = now.toLocaleTimeString("en-IN", { hour12: true }).toUpperCase();
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        function setState(state, label, line) {
+          body.setAttribute("data-state", state);
+          statusText.textContent = label;
+          if (line) stateLine.textContent = line;
+        }
+        function refreshState() {
+          if (listening) setState("listening", "Listening", "Listening, sir… boliye.");
+          else if (speakingCount > 0) setState("speaking", "Speaking", "Speaking…");
+          else setState("idle", "Ready", "At your service, sir.");
+        }
+
+        function addMsg(who, text, action) {
+          var div = document.createElement("div");
+          div.className = "msg " + who;
+          var label = document.createElement("span");
+          label.className = "who";
+          label.textContent = who === "user" ? "YOU" : "JARVIS";
+          div.appendChild(label);
+          div.appendChild(document.createTextNode(text));
+          if (action && action.url) {
+            div.appendChild(document.createElement("br"));
+            var a = document.createElement("a");
+            a.className = "open-link";
+            a.href = action.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Open " + action.name + " ↗";
+            div.appendChild(a);
+          }
+          transcript.appendChild(div);
+          transcript.scrollTop = transcript.scrollHeight;
+          return div;
+        }
+
+        /* ---------- speech output ---------- */
+        var voices = [];
+        function loadVoices() {
+          if ("speechSynthesis" in window) voices = window.speechSynthesis.getVoices() || [];
+        }
+        loadVoices();
+        if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+        function pickVoice(lang) {
+          if (!voices.length) loadVoices();
+          var prefs = lang === "hi"
+            ? ["en-IN", "hi-IN", "en-GB", "en"]
+            : ["en-GB", "en-IN", "en-US", "en"];
+          for (var p = 0; p < prefs.length; p++) {
+            for (var v = 0; v < voices.length; v++) {
+              if (voices[v].lang && voices[v].lang.replace("_", "-").toLowerCase().indexOf(prefs[p].toLowerCase()) === 0) {
+                return voices[v];
+              }
+            }
+          }
+          return null;
+        }
+
+        function speak(text, lang, onDone) {
+          if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang === "hi" ? "en-IN" : "en-GB";
+          var voice = pickVoice(lang);
+          if (voice) utter.voice = voice;
+          utter.rate = 1.02;
+          utter.pitch = 0.92;
+          var finished = false;
+          function done() {
+            if (finished) return;
+            finished = true;
+            speakingCount = Math.max(0, speakingCount - 1);
+            refreshState();
+            if (onDone) onDone();
+          }
+          utter.onstart = function () { refreshState(); };
+          utter.onend = done;
+          utter.onerror = done;
+          speakingCount++;
+          refreshState();
+          window.speechSynthesis.speak(utter);
+          /* safety: some browsers never fire onend for cancelled speech */
+          setTimeout(function () { if (finished) return; if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) done(); }, 1200 + text.length * 110);
+        }
+
+        function stopSpeaking() {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          speakingCount = 0;
+          refreshState();
+        }
+
+        /* ---------- command brain ---------- */
+        function isHinglish(t) {
+          return /[ऀ-ॿ]/.test(t) ||
+            /\b(kya|hai|karo|kholo|sunao|mera|meri|tum|aaj|kaise|shukriya|namaste|baje|batao|kaun|nahi|chahiye|alvida|dhanyavaad|samay|tarikh|khol|chalao|band|chup)\b/.test(t);
+        }
+        function has(t) {
+          for (var i = 1; i < arguments.length; i++) {
+            if (t.indexOf(arguments[i]) !== -1) return true;
+          }
+          return false;
+        }
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+        function timeReply(hi) {
+          var now = new Date();
+          var h = now.getHours(), m = now.getMinutes();
+          var ampm = h >= 12 ? "PM" : "AM";
+          var h12 = h % 12; if (h12 === 0) h12 = 12;
+          var spoken = h12 + ":" + pad(m) + " " + ampm;
+          return hi ? "Sir, abhi time hai " + spoken + "." : "The time is " + spoken + ", sir.";
+        }
+        function dateReply(hi) {
+          var now = new Date();
+          var daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+          var daysHi = ["Ravivaar", "Somvaar", "Mangalvaar", "Budhvaar", "Guruvaar", "Shukravaar", "Shanivaar"];
+          var months = ["January", "February", "March", "April", "May", "June", "July",
+                        "August", "September", "October", "November", "December"];
+          var d = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+          return hi
+            ? "Sir, aaj " + daysHi[now.getDay()] + " hai, " + d + "."
+            : "Today is " + daysEn[now.getDay()] + ", " + d + ", sir.";
+        }
+        function helpReply(hi) {
+          return hi
+            ? "Sir, main ye kar sakta hu: time aur date batana, YouTube, Google, GitHub ya HealthCare kholna, Google par kuch search karna, joke sunana, aur simple hisaab. Bas boliye, jaise 'youtube kholo' ya 'joke sunao'."
+            : "I can tell the time and date, open YouTube, Google, GitHub or HealthCare, search Google for you, tell a joke, and do simple maths, sir. Just say it, for example 'open YouTube' or 'tell me a joke'.";
+        }
+
+        function computeReply(raw) {
+          var t = " " + raw.toLowerCase().replace(/[?!.,;:'"]/g, " ").replace(/\s+/g, " ").trim() + " ";
+          t = t.replace(/\bjarvis\b/g, " ").replace(/\s+/g, " ");
+          var hi = isHinglish(t);
+          var now = new Date();
+
+          /* stop / quiet */
+          if (has(t, " stop ", " quiet ", " chup", " band karo", " ruko", " silence", "चुप", "बंद करो", "रुको")) {
+            return { text: hi ? "Theek hai sir, chup ho gaya." : "Very well, sir. Going quiet.", hi: hi, silent: true, stop: true };
+          }
+
+          /* Google search */
+          var searchMatch =
+            t.match(/google (?:par |pe |me )?(?:search karo|search|dhoondo|khojo)\s+(.+)/) ||
+            t.match(/(.+?)\s+(?:google par |google pe )?search karo\s*$/) ||
+            t.match(/search (?:for |karo )?(.+?)(?: on google| google par| google pe)?\s*$/);
+          if (has(t, "search", "dhoondo", "khojo") && searchMatch && searchMatch[1].trim()) {
+            var query = searchMatch[1].trim().replace(/\b(karo|please)\b/g, "").trim();
+            if (query) {
+              return {
+                text: hi ? "Done sir, Google par '" + query + "' search kar raha hu."
+                         : "Done, sir. Searching Google for '" + query + "'.",
+                hi: hi,
+                action: { name: "Google search", url: "https://www.google.com/search?q=" + encodeURIComponent(query) }
+              };
+            }
+          }
+
+          /* open sites */
+          var siteKey = null;
+          if (has(t, "youtube", "you tube", "यूट्यूब")) siteKey = "youtube";
+          else if (has(t, "healthcare", "health care", "hospital", "हेल्थकेयर")) siteKey = "healthcare";
+          else if (has(t, "github", "git hub", "गिटहब")) siteKey = "github";
+          else if (has(t, "google", "गूगल")) siteKey = "google";
+          if (siteKey && has(t, "kholo", "khol", "open", "launch", "chalao", "start", "खोलो", "चालू") || (siteKey && t.trim().split(" ").length <= 2)) {
+            var site = SITES[siteKey];
+            return {
+              text: hi ? "Yes sir, " + site.name + " khol raha hu." : "Yes sir, opening " + site.name + ".",
+              hi: hi, action: site
+            };
+          }
+
+          /* identity */
+          if (has(t, "tum kaun", "who are you", "tumhara naam", "your name", "aap kaun", "तुम कौन", "तुम्हारा नाम")) {
+            return { text: hi
+              ? "Sir, main JARVIS hu, aapka voice assistant. Abhi main demo mode me hu, lekin sunna, bolna aur kaam karna seekh raha hu."
+              : "I am JARVIS, your voice assistant, sir. This is my demo mode — I can listen, speak, and carry out your commands.", hi: hi };
+          }
+          if (has(t, "mera naam", "my name", "मेरा नाम")) {
+            return { text: hi ? "Sir, aapka naam Gokul Rathod hai." : "Your name is Gokul Rathod, sir.", hi: hi };
+          }
+
+          /* help */
+          if (has(t, "help", "kya kar sakte", "what can you do", "commands", "madad", "मदद", "क्या कर सकते")) {
+            return { text: helpReply(hi), hi: hi };
+          }
+
+          /* joke */
+          if (has(t, "joke", "chutkula", "hasao", "चुटकुला", "जोक")) {
+            var list = hi ? JOKES_HI : JOKES_EN;
+            var joke = list[jokeIndex % list.length];
+            jokeIndex++;
+            return { text: joke, hi: hi };
+          }
+
+          /* time + date */
+          var wantsTime = has(t, "time", "samay", "baje", "समय", "बजे", "टाइम");
+          var wantsDate = has(t, "date", "tarikh", "aaj ka din", "what day", "which day", "din kya", "तारीख", "आज का दिन", "डेट");
+          if (wantsTime && wantsDate) return { text: timeReply(hi) + " " + dateReply(hi), hi: hi };
+          if (wantsTime) return { text: timeReply(hi), hi: hi };
+          if (wantsDate) return { text: dateReply(hi), hi: hi };
+
+          /* simple maths */
+          var math = t.match(/(-?\d+(?:\.\d+)?)\s*(plus|minus|times|multiplied by|divided by|jod|ghata|guna|bhag|\+|-|\*|\/|x)\s*(-?\d+(?:\.\d+)?)/);
+          if (math) {
+            var a = parseFloat(math[1]), b = parseFloat(math[3]), op = math[2], result = null, symbol = op;
+            if (op === "plus" || op === "jod" || op === "+") { result = a + b; symbol = "+"; }
+            else if (op === "minus" || op === "ghata" || op === "-") { result = a - b; symbol = "−"; }
+            else if (op === "times" || op === "multiplied by" || op === "guna" || op === "*" || op === "x") { result = a * b; symbol = "×"; }
+            else if (op === "divided by" || op === "bhag" || op === "/") { result = b === 0 ? null : a / b; symbol = "÷"; }
+            if (result !== null && isFinite(result)) {
+              var pretty = Math.round(result * 10000) / 10000;
+              return { text: hi
+                ? "Sir, " + a + " " + symbol + " " + b + " barabar " + pretty + " hota hai."
+                : a + " " + symbol + " " + b + " equals " + pretty + ", sir.", hi: hi };
+            }
+            return { text: hi ? "Sir, zero se bhag nahi ho sakta." : "Division by zero is not possible, sir.", hi: hi };
+          }
+
+          /* greetings */
+          if (has(t, "good morning", "suprabhat")) return { text: hi ? "Good morning, Gokul sir. Aaj kya plan hai?" : "Good morning, Gokul sir. How may I assist you today?", hi: hi };
+          if (has(t, "good afternoon")) return { text: "Good afternoon, Gokul sir.", hi: hi };
+          if (has(t, "good evening", "shubh sandhya")) return { text: hi ? "Good evening, Gokul sir." : "Good evening, Gokul sir.", hi: hi };
+          if (has(t, "good night", "shubh ratri")) return { text: hi ? "Good night, Gokul sir. Aaram kijiye." : "Good night, Gokul sir. Rest well.", hi: hi };
+          if (has(t, "kaise ho", "how are you", "kaisa hai", "कैसे हो")) {
+            return { text: hi ? "Main bilkul theek hu, sir. Aap sunaiye, kya kaam hai?" : "All systems running perfectly, sir. How are you?", hi: hi };
+          }
+          if (/\b(hello|hi|hey|namaste|namaskar|नमस्ते)\b/.test(t)) {
+            var h = now.getHours();
+            var greet = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
+            return { text: hi
+              ? "Namaste Gokul sir. Boliye, kya karna hai?"
+              : greet + ", Gokul sir. How may I assist you?", hi: hi };
+          }
+
+          /* thanks / bye */
+          if (has(t, "thank", "shukriya", "dhanyavaad", "धन्यवाद", "शुक्रिया")) {
+            return { text: hi ? "Koi baat nahi, sir. Hamesha hazir hu." : "Anytime, sir. Always at your service.", hi: hi };
+          }
+          if (has(t, "bye", "alvida", "goodbye", "अलविदा")) {
+            return { text: hi ? "Alvida, Gokul sir. Phir milenge." : "Goodbye, Gokul sir. Until next time.", hi: hi };
+          }
+          if (has(t, "i love you", "tum ache ho", "you are great", "bahut badhiya")) {
+            return { text: hi ? "Shukriya sir, aap bhi kamaal hain." : "Thank you, sir. The feeling is mutual.", hi: hi };
+          }
+
+          /* fallback — honest, no fake AI */
+          return {
+            text: hi
+              ? "Maaf kijiye sir, ye command abhi meri demo list me nahi hai. 'Help' boliye, main bata dunga main kya kya kar sakta hu."
+              : "Sorry sir, that command is not in my demo list yet. Say 'help' and I will tell you what I can do.",
+            hi: hi
+          };
+        }
+
+        function handleCommand(rawText) {
+          var text = (rawText || "").trim();
+          if (!text) return;
+          addMsg("user", text);
+          heardLine.textContent = "";
+          setState("idle", "Thinking", "Samajh raha hu, sir…");
+
+          if (!greeted) {
+            greeted = true;
+            speak(GREETING, "en");
+          }
+
+          setTimeout(function () {
+            var reply = computeReply(text);
+            if (reply.stop) stopSpeaking();
+            addMsg("jarvis", reply.text, reply.action);
+            if (reply.action && reply.action.url) {
+              var win = window.open(reply.action.url, "_blank", "noopener");
+              if (!win) heardLine.textContent = "Popup block ho gaya sir — upar wale button se khol lijiye.";
+            }
+            if (!reply.silent) speak(reply.text, reply.hi ? "hi" : "en");
+            else refreshState();
+          }, 380);
+        }
+
+        /* ---------- speech input ---------- */
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          micBtn.disabled = true;
+          micLabel.textContent = "MIC NOT SUPPORTED";
+          micNotice.textContent = "Is browser/app window me voice sunna (Speech Recognition) available nahi hai, sir. Chrome ya Edge browser me kholkar mic try kijiye — ya neeche type karke command dijiye, Jarvis bolkar jawab dega.";
+          micNotice.className = "notice show";
+        }
+
+        function showMicNotice(text) {
+          micNotice.textContent = text;
+          micNotice.className = "notice show";
+        }
+        function hideMicNotice() {
+          micNotice.textContent = "";
+          micNotice.className = "notice";
+        }
+        function resetMicUi() {
+          micStarting = false;
+          listening = false;
+          micLabel.textContent = "TAP AND SPEAK";
+          refreshState();
+        }
+        function micPermissionHelp() {
+          showMicNotice("Mic permission nahi mili ya block hai, sir. Permission popup aaye to Allow dabaiye. Agar popup hi nahi aata, to browser/app ki Settings me is site ke liye Microphone permission Allow kijiye, phir mic dobara dabaiye. Tab tak neeche type karke command de sakte hain.");
+          heardLine.textContent = "Mic permission chahiye, sir — Allow karke dobara dabaiye.";
+          textInput.focus();
+        }
+
+        function beginRecognition(attempt) {
+          if (attempt !== micAttempt) return;
+          var hadError = false;
+          recognition = new SpeechRecognition();
+          recognition.lang = langSelect.value;
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+          finalHeard = "";
+          interimHeard = "";
+
+          var watchdog = setTimeout(function () {
+            if (attempt === micAttempt && micStarting && !listening) {
+              heardLine.textContent = "Mic start hone me time lag raha hai, sir — permission popup aaya ho to Allow dabaiye.";
+            }
+          }, 12000);
+
+          recognition.onstart = function () {
+            if (attempt !== micAttempt) return;
+            clearTimeout(watchdog);
+            micStarting = false;
+            listening = true;
+            micLabel.textContent = "LISTENING… TAP TO STOP";
+            heardLine.textContent = "Mic on hai — boliye, sir.";
+            refreshState();
+          };
+          recognition.onspeechstart = function () {
+            if (attempt === micAttempt) heardLine.textContent = "Awaaz sunai de rahi hai, sir…";
+          };
+          recognition.onresult = function (event) {
+            if (attempt !== micAttempt) return;
+            var interim = "";
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+              if (event.results[i].isFinal) finalHeard += event.results[i][0].transcript;
+              else interim += event.results[i][0].transcript;
+            }
+            interimHeard = interim;
+            var shown = (finalHeard + interim).trim();
+            if (shown) heardLine.textContent = "“" + shown + "”";
+          };
+          recognition.onerror = function (event) {
+            if (attempt !== micAttempt) return;
+            clearTimeout(watchdog);
+            hadError = true;
+            resetMicUi();
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+              micPermissionHelp();
+            } else if (event.error === "audio-capture") {
+              showMicNotice("Mic mila hi nahi, sir. Device ka microphone connected/on hai ya nahi check kijiye, phir dobara try kijiye. Tab tak type karke command de sakte hain.");
+              heardLine.textContent = "Microphone nahi mila, sir.";
+            } else if (event.error === "network") {
+              showMicNotice("Voice sunne wali service tak internet nahi pahucha, sir. Internet connection check karke mic dobara dabaiye — ya type karke command dijiye.");
+              heardLine.textContent = "Network dikkat hai, sir. Dobara try kijiye.";
+            } else if (event.error === "language-not-supported") {
+              showMicNotice("Ye listening language is browser me supported nahi hai, sir. Neeche language badalkar English (US) chunein, phir mic dabaiye.");
+              heardLine.textContent = "Language badalkar dobara try kijiye, sir.";
+            } else if (event.error === "no-speech") {
+              heardLine.textContent = "Kuch suna nahi, sir. Mic dabakar thoda zor se boliye.";
+            } else if (event.error !== "aborted") {
+              showMicNotice("Mic start nahi ho paya (" + event.error + "), sir. Mic dobara dabaiye — dikkat rahe to Chrome ya Edge browser me try kijiye, ya type karke command dijiye.");
+              heardLine.textContent = "Mic me dikkat aayi, sir. Dobara dabaiye.";
+            }
+          };
+          recognition.onend = function () {
+            if (attempt !== micAttempt) return;
+            clearTimeout(watchdog);
+            /* kuch browsers final result diye bina band ho jate hain —
+               interim suna hua bhi command maan lo, warna bola hua kho jata hai */
+            var heard = (finalHeard.trim() || interimHeard.trim());
+            finalHeard = "";
+            interimHeard = "";
+            resetMicUi();
+            if (heard) handleCommand(heard);
+            else if (!hadError) heardLine.textContent = "Kuch suna nahi, sir. Mic dabakar dobara boliye.";
+          };
+
+          try { recognition.start(); }
+          catch (e) {
+            clearTimeout(watchdog);
+            resetMicUi();
+            showMicNotice("Mic start nahi ho paya, sir. Ek pal rukkar mic dobara dabaiye — dikkat rahe to type karke command dijiye.");
+            heardLine.textContent = "Mic start nahi hua, sir. Dobara dabaiye.";
+          }
+        }
+
+        function startListening() {
+          if (!SpeechRecognition || listening || micStarting) return;
+          greeted = true; /* greeting transcript me hai; mic ke pehle bolna nahi, warna sunna late/fail hota hai */
+          stopSpeaking();
+          hideMicNotice();
+          micStarting = true;
+          var attempt = ++micAttempt;
+          /* click par turant feedback — permission popup ka intezaar bhi dikhe */
+          micLabel.textContent = "MIC START HO RAHA HAI…";
+          setState("listening", "Starting", "Mic start ho raha hai, sir…");
+          heardLine.textContent = "Permission popup aaye to Allow dabaiye, sir.";
+
+          if (!window.isSecureContext) {
+            resetMicUi();
+            showMicNotice("Mic sirf secure (HTTPS) page par chalta hai, sir. Is page ko HTTPS par kholiye, ya type karke command dijiye.");
+            return;
+          }
+
+          /* pehle getUserMedia se permission pakki karo — kuch app windows me
+             SpeechRecognition bina prompt dikhaye chup-chaap fail ho jata hai */
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              stream.getTracks().forEach(function (track) { track.stop(); });
+              beginRecognition(attempt);
+            }).catch(function (err) {
+              if (attempt !== micAttempt) return;
+              resetMicUi();
+              if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) {
+                showMicNotice("Mic mila hi nahi, sir. Device ka microphone connected/on hai ya nahi check kijiye, phir dobara try kijiye. Tab tak type karke command de sakte hain.");
+                heardLine.textContent = "Microphone nahi mila, sir.";
+              } else {
+                micPermissionHelp();
+              }
+            });
+          } else {
+            beginRecognition(attempt);
+          }
+        }
+
+        micBtn.addEventListener("click", function () {
+          if (listening && recognition) { recognition.stop(); return; }
+          if (micStarting) {
+            /* start hote hue dobara tap = cancel */
+            micAttempt++;
+            if (recognition) { try { recognition.abort(); } catch (e) {} }
+            resetMicUi();
+            heardLine.textContent = "Mic band kar diya, sir.";
+            return;
+          }
+          /* mic click par seedha sunna shuru — greeting bolne ka intezaar nahi,
+             warna browser ka user-gesture khatm hokar permission fail hoti hai */
+          startListening();
+        });
+
+        /* ---------- chips + text input ---------- */
+        var chipsBox = document.getElementById("chips");
+        CHIPS.forEach(function (chipText) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = chipText;
+          btn.addEventListener("click", function () { handleCommand(chipText); });
+          chipsBox.appendChild(btn);
+        });
+
+        textForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var value = textInput.value;
+          textInput.value = "";
+          handleCommand(value);
+        });
+
+        /* opening line (spoken on first tap, browsers block auto-speech) */
+        addMsg("jarvis", GREETING);
+      })();
+    </script>
+  </body>
+</html>
